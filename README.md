@@ -19,11 +19,13 @@ All thirty-seven scenes in the main edition are modeled 3D geometry with surface
 
 Live site: https://rnaud.github.io/feels/
 
+Pushes to `main` automatically run `npm test`, build `dist` for `/feels/`, and publish it to the `gh-pages` branch via `.github/workflows/deploy.yml`. GitHub Pages serves that branch. You can also deploy manually with:
+
 ```sh
 npm run deploy
 ```
 
-This builds the site for `/feels/` and publishes `dist` to the `gh-pages` branch. GitHub Pages serves that branch. Commit and push source changes to `main` separately. Local development remains at `/`.
+Local development remains at `/`.
 
 The new edition uses white geometry with fine screen-space silhouettes, surface-attached pen hatching, and deliberately placed curved ink strokes. Foreground cups and books sit within reach; windows and spare scenery leave plenty of white space. Every scene has visible, gentle object motion: a swishing cat tail, a turning waiter, passing trees, flickering fire, a rocking sailboat and fluttering towel, lifting book pages, swaying greenhouse foliage, a musician moving with the music, billowing laundry, a swinging lifebuoy, a kitchen clock pendulum, a tipping bamboo spout, expanding fountain rings, lifting papel picado, passing scooters, mist crossing the tea rows, white steam over dark water, a rocking chair, a standing fan, and a spinning record. These animate real geometry and transforms and respect reduced-motion settings. The train landscape loops in depth bands: hills, trees, and houses travel together, while nearby grass passes faster and distant hills drift more slowly. The bookshop tree is outside its window; only a thin top page lifts while the book stays on the table. Laundry stays attached to its pegs, towel stripes follow the cloth surface, and the café and piano figures move at their joints. Each scene has its own synthesized ambience.
 
