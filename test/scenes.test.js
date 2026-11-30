@@ -143,9 +143,27 @@ test('pottery wheel turns the bowl and platter together without moving its stand
  update(5);assert(platter.rotation.y>1);wheel.children.filter(child=>child!==platter).forEach((child,i)=>assert.deepEqual(state(child),base[i]));
 });
 test('occasional visitors leave the scene between events',()=>{
- for(const [key,name]of [['cinema','cinema-passer'],['porch','porch-visitor'],['marrakech','marrakech-pigeon'],['oaxaca','oaxaca-hummingbird'],['hanoi','hanoi-vendor'],['kenya','kenya-picker'],['reykjavik','reykjavik-ripples'],['mumbai','mumbai-train'],['buenosaires','buenosaires-couple'],['lisbon','lisbon-customer'],['havana','havana-domino']]){
+ for(const [key,name]of [['cinema','cinema-passer'],['porch','porch-visitor'],['marrakech','marrakech-pigeon'],['oaxaca','oaxaca-hummingbird'],['hanoi','hanoi-vendor'],['kenya','kenya-picker'],['reykjavik','reykjavik-ripples'],['mumbai','mumbai-train'],['buenosaires','buenosaires-couple'],['lisbon','lisbon-customer'],['havana','havana-domino'],['berlin','berlin-fog']]){
   const {world,update}=fixture(key),object=world.getObjectByName(name),event=world.userData.events[0];
   update(0);assert.equal(object.visible,false);update(event.start+event.duration/2);assert.equal(object.visible,true);
   update(event.start+event.duration+.1);assert.equal(object.visible,false);
  }
+});
+
+test('berlin can be drawn in neon: same model and events, its own repeatable clock',()=>{
+ const root=new THREE.Group(),animations={};
+ const berlin=createReferenceScenes({root,animations}).berlin,neon=berlin.styles.neon;
+ const ink=berlin.make(),world=neon.make();
+ const update=t=>{animations[neon.animation].forEach(fn=>fn(t));world.updateMatrixWorld(true);};
+ const meshes=w=>{let n=0;w.traverse(o=>{if(o.isMesh||o.isLine)n++;});return n;};
+ assert(meshes(world)>meshes(ink));
+ assert.deepEqual(world.userData.events,ink.userData.events);
+ const inkMaterials=new Set();ink.traverse(o=>o.material&&inkMaterials.add(o.material));
+ world.traverse(o=>{if(o.material)assert(!inkMaterials.has(o.material),'neon world shares no ink material');});
+ update(.5);const first=state(world);update(3);const second=state(world);
+ assert(second.every(Number.isFinite));assert(second.some((v,i)=>Math.abs(v-first[i])>.0001));
+ update(.5);assert.deepEqual(state(world),first);
+ // Mirror-ball spots land on the room's surfaces, never outside it.
+ const spots=world.getObjectByName('berlin-mirror-spots').geometry.attributes.position;
+ for(let i=0;i<spots.count;i++){assert(Math.abs(spots.getX(i))<=4.6&&spots.getY(i)>=0&&spots.getY(i)<=3.62&&spots.getZ(i)>=-4.3&&spots.getZ(i)<=4.2);}
 });

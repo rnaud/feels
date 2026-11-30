@@ -27,7 +27,8 @@ const layers={
  mumbai:[[700,'lowpass',.090,.32,-.3],[3200,'highpass',.030,.22,.3],[180,'lowpass',.025,0,0]],
  buenosaires:[[300,'lowpass',.040,.12,-.3],[1200,'bandpass',.015,.18,.4],[4200,'highpass',.012,.20,-.4]],
  lisbon:[[900,'lowpass',.040,.13,-.4],[2800,'highpass',.020,.18,.3],[220,'lowpass',.015,0,0]],
- havana:[[450,'lowpass',.050,.20,-.2],[1600,'bandpass',.020,.25,.5],[3000,'highpass',.015,.15,-.5]]
+ havana:[[450,'lowpass',.050,.20,-.2],[1600,'bandpass',.020,.25,.5],[3000,'highpass',.015,.15,-.5]],
+ berlin:[[90,'lowpass',.085,2.1333,0],[520,'bandpass',.016,.13,-.4],[5200,'highpass',.006,.27,.4]]
 };
 export class Ambience {
  constructor(){this.ctx=null;this.enabled=false;this.volume=.4;this.nodes=[];this.spatial=new Set();this.timer=null;this.heading=0;this.eventHistory=new Map();}
@@ -81,9 +82,9 @@ export class Ambience {
   if(oldBus){oldBus.gain.setTargetAtTime(0,this.ctx.currentTime,.15);setTimeout(()=>{for(const n of old){if(n.stop)try{n.stop();}catch{}n.disconnect();}oldBus.disconnect();},900);}
   this.nodes=[];this.bus=this.ctx.createGain();this.bus.gain.value=0;this.bus.connect(this.master);this.bus.gain.setTargetAtTime(1,this.ctx.currentTime,.3);
   // A short, very quiet room reflection distinguishes interiors from open air.
-  if(['home','cabin','bookstore','jazz','kitchen','laundromat','cinema','pottery','kyoto','marrakech','oaxaca'].includes(name)){
+  if(['home','cabin','bookstore','jazz','kitchen','laundromat','cinema','pottery','kyoto','marrakech','oaxaca','berlin'].includes(name)){
    const delay=this.ctx.createDelay(.3),reflection=this.ctx.createGain(),filter=this.ctx.createBiquadFilter();
-   delay.delayTime.value=name==='jazz'?.13:.065;reflection.gain.value=.12;filter.type='lowpass';filter.frequency.value=1800;
+   delay.delayTime.value=name==='jazz'?.13:name==='berlin'?.19:.065;reflection.gain.value=.12;filter.type='lowpass';filter.frequency.value=1800;
    this.bus.connect(delay);delay.connect(filter);filter.connect(reflection);reflection.connect(this.master);this.nodes.push(delay,filter,reflection);
   }
   for(const args of layers[name]||layers.home)this.layer(...args);this.schedule(name);
@@ -112,11 +113,12 @@ export class Ambience {
   if(sound==='water'){this.rustle(1500,2.8,.040,pan);this.tone(900,.40,.006,'sine',pan,.70);}
   if(sound==='hum'){this.rustle(3600,.7,.005,pan);this.tone(280,.35,.003,'sawtooth',pan,1.35);}
   if(sound==='tango'){this.tone(196,1.9,.008,'triangle',pan);this.tone(246.94,1.5,.006,'sine',pan,1.01);this.tone(293.66,1.2,.004,'sine',pan,.99);}
+  if(sound==='hiss')this.rustle(5200,3.6,.030,pan);
   if(sound==='bell'){this.tone(1480,1.4,.006,'sine',pan,.99);this.tone(2220,.8,.003,'sine',pan,1.0);}
  }
  schedule(name){
   if(!this.enabled)return;
-  const delays={home:()=>600+Math.random()*1500,paris:()=>2600+Math.random()*5000,train:()=>690,cabin:()=>350+Math.random()*1400,seaside:()=>9000+Math.random()*8000,bookstore:()=>4000+Math.random()*6000,greenhouse:()=>600+Math.random()*1500,jazz:()=>900,rooftop:()=>7000+Math.random()*7000,ferry:()=>15000+Math.random()*9000,kitchen:()=>1000,laundromat:()=>2300,cinema:()=>7000+Math.random()*5000,picnic:()=>7000+Math.random()*6000,pottery:()=>4100,porch:()=>1700+Math.random()*2600,kyoto:()=>3600+Math.random()*4000,marrakech:()=>2400+Math.random()*3800,oaxaca:()=>3000+Math.random()*4500,hanoi:()=>1400+Math.random()*2600,kenya:()=>2600+Math.random()*3500,reykjavik:()=>4200+Math.random()*4500,mumbai:()=>1800+Math.random()*3000,buenosaires:()=>2400+Math.random()*3200,lisbon:()=>3000+Math.random()*3600,havana:()=>2200+Math.random()*3000};
+  const delays={home:()=>600+Math.random()*1500,paris:()=>2600+Math.random()*5000,train:()=>690,cabin:()=>350+Math.random()*1400,seaside:()=>9000+Math.random()*8000,bookstore:()=>4000+Math.random()*6000,greenhouse:()=>600+Math.random()*1500,jazz:()=>900,rooftop:()=>7000+Math.random()*7000,ferry:()=>15000+Math.random()*9000,kitchen:()=>1000,laundromat:()=>2300,cinema:()=>7000+Math.random()*5000,picnic:()=>7000+Math.random()*6000,pottery:()=>4100,porch:()=>1700+Math.random()*2600,kyoto:()=>3600+Math.random()*4000,marrakech:()=>2400+Math.random()*3800,oaxaca:()=>3000+Math.random()*4500,hanoi:()=>1400+Math.random()*2600,kenya:()=>2600+Math.random()*3500,reykjavik:()=>4200+Math.random()*4500,mumbai:()=>1800+Math.random()*3000,buenosaires:()=>2400+Math.random()*3200,lisbon:()=>3000+Math.random()*3600,havana:()=>2200+Math.random()*3000,berlin:()=>234};
   this.timer=setTimeout(()=>{
    if(name==='laundromat')this.rustle(260,.16,.028,-.45);
    if(name==='cinema')this.rustle(900,.7,.012,.6);
@@ -150,6 +152,14 @@ export class Ambience {
    if(name==='buenosaires'){this.tone(196,1.8,.006,'triangle',-.3);this.tone(246.94,1.4,.004,'sine',.3,.99);this.rustle(900,.5,.012,.1);}
    if(name==='lisbon'){this.rustle(1800,1.2,.020,-.4);this.tone(1150,.16,.004,'sine',.3,.65);}
    if(name==='havana'){this.tone(196,1.2,.006,'triangle',.4);this.tone(293.66,.9,.004,'sine',-.2,.99);this.rustle(800,.7,.018,.2);}
+   if(name==='berlin'){
+    // Eighth notes at 128 bpm, heard from the side of the room.
+    const step=this.musicStep++,bass=[55,55,65.41,55,49,55,73.42,55];
+    if(step%2===0)this.tone(110,.24,.050,'sine',0,.36);
+    else{this.rustle(7500,.06,.010,.35);this.tone(bass[(step>>1)%8],.19,.020,'triangle',-.15);}
+    if(step%8===4)this.rustle(1900,.13,.018,-.2);
+    if(step%64===0)for(const f of [220,261.63,329.63])this.tone(f,3.6,.0035,'sine',.3);
+   }
    this.schedule(name);
   },(delays[name]||delays.home)());
  }

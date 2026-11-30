@@ -43,17 +43,28 @@ document.querySelector('#reset-view').addEventListener('click',()=>reset());
 canvas.addEventListener('keydown',e=>{if(!['ArrowUp','ArrowDown','Home'].includes(e.key))return;e.preventDefault();if(e.key==='Home')reset();if(e.key==='ArrowUp')targetPitch+=.06;if(e.key==='ArrowDown')targetPitch-=.06;clampGaze();});
 const studySwitch=document.querySelector('#study-switch');
 const referenceDialog=document.querySelector('#reference-dialog');
+// A place may offer more than one drawing style of the same model. Each style
+// is its own world with its own animation list; the choice is kept per place.
+const styleSwitch=document.querySelector('#style-switch');
+const chosenStyle={};
+let current={worldKey:'home',animation:referenceStudies.home.animation};
+function styleName(){const styles=referenceStudies[activeScene].styles;return styles?(styles[chosenStyle[activeScene]]?chosenStyle[activeScene]:Object.keys(styles)[0]):null;}
 function applyLook(){
- const study=referenceStudies[activeScene];
- if(!studyWorlds[activeScene])studyWorlds[activeScene]=study.make();
- for(const [key,g]of Object.entries(studyWorlds))g.visible=key===activeScene;
+ const study=referenceStudies[activeScene],name=styleName(),style=name?study.styles[name]:null;
+ current={worldKey:style?.make?activeScene+':'+name:activeScene,animation:style?.animation||study.animation};
+ if(!studyWorlds[current.worldKey])studyWorlds[current.worldKey]=(style?.make||study.make)();
+ for(const [key,g]of Object.entries(studyWorlds))g.visible=key===current.worldKey;
+ renderer.setClearColor(style?.background??0xffffff);
  studySwitch.hidden=!study.reference;
+ styleSwitch.hidden=!study.styles;
+ styleSwitch.replaceChildren(...Object.entries(study.styles||{}).map(([key,{label}])=>{const button=document.createElement('button');button.dataset.style=key;button.textContent=label;button.setAttribute('aria-pressed',key===name);return button;}));
+ history.replaceState(null,'','?scene='+activeScene+(name&&name!==Object.keys(study.styles)[0]?'&style='+name:''));
  resize();reset(true);
 }
+styleSwitch.addEventListener('click',event=>{const button=event.target.closest('[data-style]');if(!button||button.getAttribute('aria-pressed')==='true')return;chosenStyle[activeScene]=button.dataset.style;const restore=[targetYaw,targetPitch,yaw,pitch];applyLook();[targetYaw,targetPitch,yaw,pitch]=restore;styleSwitch.querySelector('[aria-pressed="true"]').focus({preventScroll:true});});
 function selectScene(key){
  if(!sceneDefinitions[key])return;
  activeScene=key;const definition=sceneDefinitions[key];applyLook();
- history.replaceState(null,'','?scene='+key);
  document.querySelector('.edition-link').href=import.meta.env.BASE_URL+'illustrated/?scene='+(key==='paris'?'paris':'home');
  for(const button of sceneList.querySelectorAll('[data-scene]')){const selected=button.dataset.scene===key;button.classList.toggle('active',selected);button.setAttribute('aria-pressed',selected);}
  const selectedButton=sceneList.querySelector('.active');
@@ -121,10 +132,12 @@ function render(){
  cameraTarget.set(Math.sin(heading)*Math.cos(elevation),Math.sin(elevation),-Math.cos(heading)*Math.cos(elevation)).add(camera.position);
  camera.lookAt(cameraTarget);
  sound.setHeading(heading);
- if(!reducedMotion)for(const fn of animations[study.animation])fn(elapsed);
- sound.updateEvents(activeScene,elapsed,studyWorlds[activeScene]?.userData.events||[]);
+ if(!reducedMotion)for(const fn of animations[current.animation])fn(elapsed);
+ sound.updateEvents(activeScene,elapsed,studyWorlds[current.worldKey]?.userData.events||[]);
  renderer.render(scene,camera);
 }
 render();document.querySelector('#loading').classList.add('loaded');
 
-const requestedScene=new URLSearchParams(location.search).get('scene');selectScene(sceneDefinitions[requestedScene]?requestedScene:'home');
+const requestedScene=new URLSearchParams(location.search).get('scene');
+if(referenceStudies[requestedScene]?.styles)chosenStyle[requestedScene]=new URLSearchParams(location.search).get('style');
+selectScene(sceneDefinitions[requestedScene]?requestedScene:'home');

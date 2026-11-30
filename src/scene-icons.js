@@ -29,4 +29,5 @@ export const sceneIcons = {
  buenosaires: icon('<path d="M4 9h4v6H4zM16 9h4v6h-4z"/><path d="M8 10l2 2-2 2M16 10l-2 2 2 2M10 12h4"/>'),
  lisbon: icon('<rect x="3" y="6" width="18" height="12" rx="1.5"/><path d="M3 7l9 7 9-7"/>'),
  havana: icon('<rect x="8" y="3" width="8" height="18" rx="1.5"/><path d="M8 12h8"/><circle cx="12" cy="7" r=".8" fill="currentColor" stroke="none"/><circle cx="12" cy="17" r=".8" fill="currentColor" stroke="none"/>'),
+ berlin: icon('<path d="M12 2v4"/><circle cx="12" cy="13" r="7"/><path d="M5.6 10.5h12.8M5.6 15.5h12.8M12 6c-3 3.5-3 10.5 0 14M12 6c3 3.5 3 10.5 0 14"/>'),
 };
