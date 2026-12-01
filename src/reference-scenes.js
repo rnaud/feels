@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { penPaper } from './pen-material.js';
+import { penPaper, PAPER_HEX, INK_HEX } from './pen-material.js';
 import { eventPhase, eventEnvelope } from './scene-events.js';
 import { createNewScenes } from './new-scenes.js';
 import { createWorldScenes } from './world-scenes.js';
@@ -11,30 +11,71 @@ import { nightBackground } from './night-style.js';
 // Actual volumes and surface-attached ink. The Midjourney drawings are only
 // references: no image planes, cutouts or projected artwork enter these worlds.
 export function createReferenceScenes({root,animations}) {
-  const ink=new THREE.MeshBasicMaterial({color:0x171717});
-  const plain=new THREE.MeshBasicMaterial({color:0xffffff});
+  const ink=new THREE.MeshBasicMaterial({color:INK_HEX});
+  const plain=new THREE.MeshBasicMaterial({color:PAPER_HEX});
   const paper=penPaper(), shaded=penPaper(.34), dark=penPaper(.68);
-  const lineInk=new THREE.LineBasicMaterial({color:0x171717});
-  const lineWhite=new THREE.LineBasicMaterial({color:0xffffff});
-  const outline=new THREE.MeshBasicMaterial({color:0x171717,side:THREE.BackSide});
+  function atmosphericLine(hex,farMix=.68){
+    const mat=new THREE.LineBasicMaterial({color:hex});
+    mat.onBeforeCompile=shader=>{
+      shader.vertexShader='varying float lineDist;\n'+shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvec4 lineMv=modelViewMatrix*vec4(position,1.0);lineDist=-lineMv.z;'
+      );
+      shader.fragmentShader='varying float lineDist;\n'+shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+        float lFade=smoothstep(4.5,17.5,lineDist)*${farMix.toFixed(2)};
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.28,.25),lFade);`
+      );
+    };
+    mat.customProgramCacheKey=()=>`feels-sempe-line-v2-${hex}-${farMix}`;
+    return mat;
+  }
+  const lineInk=atmosphericLine(INK_HEX,.70);
+  const lineFaint=atmosphericLine(0x6e6961,.78);
+  const lineWhite=new THREE.LineBasicMaterial({color:PAPER_HEX});
+  // Soft, uneven watercolor shadow wash disc placed beneath furniture and cups.
+  const washMat=new THREE.MeshBasicMaterial({color:0x6d675f,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide});
+  washMat.userData={isWash:true};
+  washMat.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec2 wUv;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwUv=uv;');
+    shader.fragmentShader='varying vec2 wUv;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      vec2 q=(wUv-.5)*2.;
+      float r=length(q);
+      float blotch=.82+.24*sin(q.x*7.3+q.y*5.1)+.14*cos(q.y*11.7-q.x*4.3);
+      float a=smoothstep(1.0,.18,r*blotch);
+      diffuseColor.a*=a*a;`
+    );
+  };
+  washMat.customProgramCacheKey=()=>'feels-sempe-wash';
+  const outline=new THREE.MeshBasicMaterial({color:INK_HEX,side:THREE.BackSide});
   const viewport=new THREE.Vector2(1000,700);
   outline.onBeforeCompile=shader=>{
     shader.uniforms.penViewport={value:viewport};
-    shader.vertexShader='uniform vec2 penViewport;\n'+shader.vertexShader;
+    shader.vertexShader='uniform vec2 penViewport; varying float outDist;\n'+shader.vertexShader;
     shader.vertexShader=shader.vertexShader.replace('#include <project_vertex>',`#include <project_vertex>
+      outDist=-mvPosition.z;
       vec2 d=(projectionMatrix*vec4(normalMatrix*normal,0.)).xy*penViewport;
       d/=max(length(d),.001);
-      float pressure=1.65+.3*sin(position.y*23.+position.x*31.);
+      float distShrink=mix(1.0,.48,smoothstep(4.0,16.0,outDist));
+      float pressure=(.40+.26*sin(position.y*21.+position.x*29.+position.z*17.))*distShrink;
       gl_Position.xy+=d*pressure/penViewport*gl_Position.w;`);
+    shader.fragmentShader='varying float outDist;\n'+shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.24,.22,.195),smoothstep(4.5,17.0,outDist)*.72);`
+    );
   };
-  outline.customProgramCacheKey=()=> 'reference-pen-outline-4';
+  outline.customProgramCacheKey=()=>'reference-pen-outline-sempe-2';
   let seed=418;
   const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
   const V=(a)=>new THREE.Vector3(...a);
   const group=(p,x=0,y=0,z=0)=>{const g=new THREE.Group();g.position.set(x,y,z);p.add(g);return g;};
   function mesh(p,geo,x=0,y=0,z=0,mat=paper,edge=true){
     const a=geo.attributes.position;
-    for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i);a.setXYZ(i,x+Math.sin(y*8+z*3)*.0025,y+Math.sin(x*7+z*5)*.002,z+Math.sin(x*9+y*4)*.002);}
+    for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i),z=a.getZ(i);a.setXYZ(i,x+Math.sin(y*8.3+z*3.7)*.0042+Math.cos(z*13.1)*.0015,y+Math.sin(x*7.1+z*5.3)*.0034,z+Math.sin(x*9.2+y*4.1)*.0038);}
     geo.computeVertexNormals();const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);
     if(edge&&mat!==ink){const e=new THREE.Mesh(geo,outline);e.onBeforeRender=r=>r.getSize(viewport);m.add(e);}
     return m;
@@ -42,12 +83,51 @@ export function createReferenceScenes({root,animations}) {
   const box=(p,w,h,d,x,y,z,mat=paper,r=.015)=>mesh(p,new RoundedBoxGeometry(w,h,d,2,Math.min(r,w*.23,h*.23,d*.23)),x,y,z,mat);
   function ball(p,rx,ry,rz,x,y,z,mat=paper){const geo=new THREE.SphereGeometry(1,28,18);geo.scale(rx,ry,rz);return mesh(p,geo,x,y,z,mat);}
   function cyl(p,rt,rb,h,x,y,z,mat=paper){return mesh(p,new THREE.CylinderGeometry(rt,rb,h,36),x,y,z,mat);}
+  // Sharp polygons (like tatami mats or wall panels) should sketch cleanly edge by edge
+  // rather than ballooning through a closed Catmull-Rom spline.
+  function hasSharpCorners(vecs,closed){
+    if(vecs.length<3)return false;
+    const n=vecs.length;
+    const count=closed?n:n-2;
+    for(let i=0;i<count;i++){
+      const a=vecs[i],b=vecs[(i+1)%n],c=vecs[(i+2)%n];
+      const d1=b.clone().sub(a),d2=c.clone().sub(b);
+      if(d1.lengthSq()<1e-6||d2.lengthSq()<1e-6)continue;
+      if(d1.normalize().dot(d2.normalize())<.30)return true;
+    }
+    return false;
+  }
   function line(p,points,heavy=false,white=false,closed=false){
-    const curve=new THREE.CatmullRomCurve3(points.map(V),closed,'centripetal');
-    const samples=curve.getPoints(Math.max(16,points.length*9));
+    const vecs=points.map(V);
+    let samples;
+    if(vecs.length===2||hasSharpCorners(vecs,closed)){
+      samples=[];
+      const segs=closed?vecs.length:vecs.length-1;
+      for(let s=0;s<segs;s++){
+        const a=vecs[s],b=vecs[(s+1)%vecs.length];
+        const len=a.distanceTo(b);
+        const steps=Math.max(4,Math.min(10,Math.round(len*7)+3));
+        const bow=(rnd()-.5)*Math.min(.008,len*.012);
+        for(let k=0;k<steps;k++){
+          const u=k/steps;
+          const pt=a.clone().lerp(b,u);
+          const arch=Math.sin(u*Math.PI);
+          pt.x+=bow*arch+(rnd()-.5)*.0018*arch;
+          pt.y+=(rnd()-.5)*.0018*arch;
+          samples.push(pt);
+        }
+      }
+      samples.push((closed?vecs[0]:vecs[vecs.length-1]).clone());
+    }else{
+      const curve=new THREE.CatmullRomCurve3(vecs,closed,'centripetal');
+      samples=curve.getPoints(Math.max(16,points.length*9));
+    }
     const g=new THREE.BufferGeometry().setFromPoints(samples);
     const m=new THREE.Line(g,white?lineWhite:lineInk);p.add(m);
-    if(heavy&&!white){const second=samples.map((v,i)=>v.clone().add(new THREE.Vector3(Math.sin(i*.8)*.004,.003,Math.cos(i*.6)*.002)));m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(second),lineInk));}
+    if(heavy&&!white){
+      const second=samples.map((v,i)=>v.clone().add(new THREE.Vector3(Math.sin(i*.7+1.2)*.0045,.0028+Math.cos(i*.9)*.0018,Math.cos(i*.5)*.0025)));
+      m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(second),lineFaint));
+    }
     return m;
   }
   function segment(p,a,b,heavy=false){return line(p,[a,b],heavy);}
@@ -58,9 +138,45 @@ export function createReferenceScenes({root,animations}) {
     shape.moveTo(l+r,b);shape.lineTo(rr-r,b);shape.quadraticCurveTo(rr,b,rr,b+r);shape.lineTo(rr,t-r);shape.quadraticCurveTo(rr,t,rr-r,t);shape.lineTo(l+r,t);shape.quadraticCurveTo(l,t,l,t-r);shape.lineTo(l,b+r);shape.quadraticCurveTo(l,b,l+r,b);
     const pts=shape.getPoints(10).map(v=>[v.x,v.y,z]);return line(p,pts,heavy);
   }
-  function hatch(p,segments){const positions=[];for(const [a,b] of segments){const mid=V(a).lerp(V(b),.5);mid.x+=(rnd()-.5)*.008;mid.y+=(rnd()-.5)*.006;positions.push(...a,...mid.toArray(),...mid.toArray(),...b);}const m=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(positions,3)),lineInk);p.add(m);return m;}
-  function shadow(p,x,y,z,rx,rz,count=50){const seg=[];for(let i=0;i<count;i++){const u=rnd()*2-1,v=rnd()*2-1;if(u*u+v*v>1)continue;const xx=x+u*rx,zz=z+v*rz;seg.push([[xx,y,zz],[xx+.06+rnd()*.09,y+.001,zz+.025+rnd()*.04]]);}return hatch(p,seg);}
-  function wallHatch(p,x,y,z,w,h,count=50){const seg=[];for(let i=0;i<count;i++){const xx=x+(rnd()-.5)*w,yy=y+(rnd()-.5)*h;seg.push([[xx,yy,z],[xx+.035+rnd()*.035,yy+.07+rnd()*.1,z+.001]]);}return hatch(p,seg);}
+  function hatch(p,segments,faint=false){const positions=[];for(const [a,b] of segments){const mid=V(a).lerp(V(b),.5);mid.x+=(rnd()-.5)*.007;mid.y+=(rnd()-.5)*.005;positions.push(...a,...mid.toArray(),...mid.toArray(),...b);}const m=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(positions,3)),faint?lineFaint:lineInk);p.add(m);return m;}
+  // Sempé cast shadow: soft pale watercolor puddle + rhythmic parallel diagonal pen strokes.
+  function shadow(p,x,y,z,rx,rz,count=50){
+    const g=group(p,x,y,z);
+    const wash=new THREE.Mesh(new THREE.PlaneGeometry(rx*2.25,rz*2.25),washMat);
+    wash.rotation.x=-Math.PI/2;wash.position.set(-.04*rx,.001,.04*rz);g.add(wash);
+    const seg=[];
+    const rows=Math.max(9,Math.min(26,Math.round(count*.42)));
+    for(let i=0;i<rows;i++){
+      const v=-.92+i/(rows-1)*1.84+(rnd()-.5)*.06;
+      const span=Math.sqrt(Math.max(0,1-v*v));
+      if(span<.12)continue;
+      const x0=-span*rx*(.82+rnd()*.22);
+      const x1=span*rx*(.72+rnd()*.28);
+      const zz=v*rz;
+      const tilt=.14*rx;
+      seg.push([[x0,.002,zz-tilt*.2],[x1,.002,zz+tilt*.2]]);
+      // Tighter core shadow strokes near the center-left contact rim.
+      if(Math.abs(v)<.62&&i%2===0){
+        seg.push([[x0*.78,.0025,zz+.015],[x0*.05+x1*.35,.0025,zz+.015+tilt*.12]]);
+      }
+    }
+    hatch(g,seg,false);
+    return g;
+  }
+  // Delicate clustered vertical architectural pen shading (never floating diagonal slashes).
+  function wallHatch(p,x,y,z,w,h,count=50){
+    const seg=[];
+    const strokes=Math.max(8,Math.round(count*.55));
+    for(let i=0;i<strokes;i++){
+      const u=(i+.5)/strokes-.5+(rnd()-.5)*.06;
+      const xx=x+u*w;
+      const len=(.14+rnd()*.28)*Math.min(h,.95);
+      const yy=y+(rnd()-.5)*Math.max(.05,h-len);
+      const lean=.012+rnd()*.016;
+      seg.push([[xx,yy,z],[xx+lean,yy+len,z+.001]]);
+    }
+    return hatch(p,seg,true);
+  }
   function window(p,x,y,z,w,h,{cross=false,rounded=.025}={}){
     rect(p,x,y,z,w,h,rounded,true);rect(p,x,y,z+.018,w-.10,h-.10,Math.max(.02,rounded-.05));rect(p,x,y,z+.032,w-.21,h-.21,Math.max(.015,rounded-.10),true);
     // Geometry outside the opening is hidden by the white wall around it.
@@ -79,7 +195,7 @@ export function createReferenceScenes({root,animations}) {
     cyl(g,r*.91,r*.91,.003,0,h-.048,0,ink);ellipse(g,r,r,0,h+.015,0,true);ellipse(g,r*.91,r*.91,0,h-.013,0);
     const handlePts=[[r*.98,h*.78,0],[r*1.42,h*.80,0],[r*1.57,h*.58,0],[r*1.4,h*.32,0],[r*.88,h*.23,0]];
     const handle=new THREE.CatmullRomCurve3(handlePts.map(V));mesh(g,new THREE.TubeGeometry(handle,36,.022,10,false),0,0,0);
-    const marks=[];for(let i=0;i<28;i++){const a=1.8+rnd()*1.1,xx=Math.cos(a)*r,zz=Math.sin(a)*r;marks.push([[xx,h*.22,zz],[xx*.98,h*(.65+rnd()*.3),zz*.98]]);}hatch(g,marks);
+    const marks=[];for(let i=0;i<18;i++){const a=2.05+i/17*1.05+(rnd()-.5)*.04,xx=Math.cos(a)*r*1.015,zz=Math.sin(a)*r*1.015;marks.push([[xx*.92,h*.16,zz*.92],[xx,h*(.55+rnd()*.32),zz]]);}hatch(g,marks,true);
     const steam=group(g,0,h+.03,0),wisps=[];
     for(let strand=0;strand<2;strand++){const w=line(steam,[[strand*.06-.03,0,0],[0,.13,0],[0,.30,0]]);wisps.push(w.geometry.attributes.position);}
     animations[key].push(t=>wisps.forEach((positions,strand)=>{for(let i=0;i<positions.count;i++){const u=i/(positions.count-1);positions.setXYZ(i,strand*.06-.03+Math.sin(u*9-t*1.5+strand)*.04*u,.30*u,Math.cos(u*7-t*1.1+strand)*.035*u);}positions.needsUpdate=true;}));return g;
@@ -98,8 +214,30 @@ export function createReferenceScenes({root,animations}) {
   function readingLamp(p,x,y,z,s=1){const g=group(p,x,y,z);g.scale.setScalar(s);cyl(g,.12,.15,.025,0,.012,0,ink);const path=new THREE.CatmullRomCurve3([[0,0,0],[-.03,.32,0],[-.16,.64,0],[-.28,.78,0],[-.40,.78,0],[-.47,.68,0]].map(V));mesh(g,new THREE.TubeGeometry(path,40,.010,8,false),0,0,0,ink,false);const profile=new THREE.CubicBezierCurve(new THREE.Vector2(.14,0),new THREE.Vector2(.13,.07),new THREE.Vector2(.07,.12),new THREE.Vector2(.025,.12)).getPoints(15);mesh(g,new THREE.LatheGeometry(profile,36),-.47,.55,0,dark);return g;}
   function tree(p,x,y,z,s=1,leaves=true){const g=group(p,x,y,z);g.scale.setScalar(s);
     const trunk=new THREE.CatmullRomCurve3([[0,0,0],[.035,.7,.01],[-.035,1.45,0],[.07,2.15,.02]].map(V));mesh(g,new THREE.TubeGeometry(trunk,32,.038,9,false),0,0,0,shaded);line(g,[[-.035,0,.04],[-.01,.8,.05],[-.06,1.4,.04],[.025,2.12,.05]],true);
-    const twigs=[];for(let i=0;i<12;i++){const a=i*2.399,r=.48+rnd()*.5,cx=Math.cos(a)*r,cy=2.2+Math.sin(a)*r*.65,cz=(rnd()-.5)*.6;line(g,[[0,1.1+i*.045,0],[cx*.45,1.8,cz*.4],[cx,cy,cz]],i<4);for(let j=0;j<3;j++){const tx=cx+(rnd()-.5)*.45,ty=cy+(rnd()-.3)*.4,tz=cz+(rnd()-.5)*.25;line(g,[[cx*.6,1.95,cz*.7],[cx,cy,cz],[tx,ty,tz]]);twigs.push([tx,ty,tz]);}}
-    if(leaves){const seg=[];for(let i=0;i<600;i++){const a=rnd()*6.283,r=Math.sqrt(rnd()),xx=Math.cos(a)*r*1.12,yy=2.25+Math.sin(a)*r*.8,zz=(rnd()-.5)*.65;const size=.018+rnd()*.04;seg.push([[xx,yy,zz],[xx+size,yy+.025,zz+.01]],[[xx+size,yy+.025,zz+.01],[xx+size*.8,yy-.015,zz]],[[xx+size*.8,yy-.015,zz],[xx,yy,zz]]);}hatch(g,seg);for(let i=0;i<8;i++)wallHatch(g,(rnd()-.5)*1.2,2.15+(rnd()-.5)*.7,.24,.4,.3,35);}
+    const twigs=[];for(let i=0;i<12;i++){const a=i*2.399,r=.48+rnd()*.45,cx=Math.cos(a)*r,cy=2.2+Math.sin(a)*r*.62,cz=(rnd()-.5)*.55;line(g,[[0,1.1+i*.045,0],[cx*.45,1.8,cz*.4],[cx,cy,cz]],i<4);for(let j=0;j<3;j++){const tx=cx+(rnd()-.5)*.40,ty=cy+(rnd()-.3)*.35,tz=cz+(rnd()-.5)*.22;line(g,[[cx*.6,1.95,cz*.7],[cx,cy,cz],[tx,ty,tz]]);twigs.push([tx,ty,tz]);}}
+    if(leaves){
+      // Airy Sempé curly ink-tuft foliage grouped in sunlit & shaded puffs rather than geometric triangles.
+      const darkSeg=[],lightSeg=[];
+      for(let c=0;c<18;c++){
+        const ca=c*2.399,cr=Math.sqrt((c+.5)/18)*.92;
+        const ccx=Math.cos(ca)*cr*1.04,ccy=2.24+Math.sin(ca)*cr*.72,ccz=(rnd()-.5)*.48;
+        const shadedPuff=ccx<.15||ccy<2.18;
+        const tufts=shadedPuff?22:14;
+        for(let i=0;i<tufts;i++){
+          const a=rnd()*6.283,rad=rnd()*.28;
+          const xx=Math.max(-1.12,Math.min(1.12,ccx+Math.cos(a)*rad));
+          const yy=ccy+Math.sin(a)*rad*.85;
+          const zz=Math.max(-.32,Math.min(.32,ccz+(rnd()-.5)*.16));
+          const sz=.026+rnd()*.034,ang=rnd()*6.283;
+          const p0=[xx,yy,zz];
+          const p1=[xx+Math.cos(ang)*sz,yy+Math.sin(ang)*sz*.9,zz+.008];
+          const p2=[p1[0]+Math.cos(ang+1.3)*sz*.85,p1[1]+Math.sin(ang+1.3)*sz*.8,zz];
+          const p3=[p2[0]+Math.cos(ang+2.6)*sz*.75,p2[1]+Math.sin(ang+2.6)*sz*.75,zz-.006];
+          (shadedPuff?darkSeg:lightSeg).push([p0,p1],[p1,p2],[p2,p3]);
+        }
+      }
+      hatch(g,darkSeg,false);hatch(g,lightSeg,true);
+    }
     return g;
   }
   function fir(p,x,y,z,s=1){const g=group(p,x,y,z);g.scale.setScalar(s);rod(g,[0,0,0],[0,1.6,0],.018,shaded);const seg=[];for(let k=0;k<14;k++){const yy=.18+k*.095,width=(1.65-yy)*.27;for(let j=0;j<7;j++){const a=j/7*6.283;const xx=Math.cos(a)*width,zz=Math.sin(a)*width;seg.push([[0,yy+.15,0],[xx,yy-.025,zz]]);for(let n=1;n<5;n++){const u=n/5;seg.push([[xx*u,yy+.15-.175*u,zz*u],[xx*u*1.07,yy+.15-.175*u-.08,zz*u*1.1]]);}}}hatch(g,seg);return g;}
@@ -115,8 +253,8 @@ export function createReferenceScenes({root,animations}) {
     for(let i=0;i<a.count;i++){const u=Math.floor(i/13)/60,c=path.getPointAt(u),k=.2+.8*Math.sin(Math.PI*u);a.setXYZ(i,c.x+(a.getX(i)-c.x)*k,c.y+(a.getY(i)-c.y)*k,c.z+(a.getZ(i)-c.z)*k);}mesh(g,geo);
     for(let i=1;i<9;i++){const u=i/10,c=path.getPointAt(u),t=path.getTangentAt(u),side=new THREE.Vector3(-t.z,0,t.x),r=.065*(.2+.8*Math.sin(Math.PI*u));const fold=[];for(let j=0;j<12;j++){const q=j/11*Math.PI;fold.push(c.clone().addScaledVector(side,Math.cos(q)*r*1.015).add(new THREE.Vector3(0,Math.sin(q)*r*1.015,0)).toArray());}line(g,fold,i%3===0);}shadow(g,0,-.04,0,.23,.12,50);return g;
   }
-  function cat(p,x,y,z,key){const g=group(p,x,y,z);g.rotation.y=-.18;ball(g,.32,.13,.20,0,0,0,shaded);const head=group(g);head.name="home-cat-head";ball(head,.145,.105,.12,.24,-.006,.10,shaded);for(const xx of [.15,.33]){const shape=new THREE.Shape();shape.moveTo(-.055,0);shape.lineTo(0,.135);shape.lineTo(.055,0);shape.closePath();mesh(head,new THREE.ExtrudeGeometry(shape,{depth:.035,bevelEnabled:false}),xx,.055,.1,shaded);}
-    const tailPath=new THREE.CatmullRomCurve3([[-.24,0,.1],[-.36,-.04,.20],[-.43,-.1,.28],[-.54,-.11,.29]].map(V));const tailPivot=group(g,-.24,0,.1);const tailGeometry=new THREE.TubeGeometry(tailPath,35,.026,8,false);tailGeometry.translate(.24,0,-.1);mesh(tailPivot,tailGeometry,0,0,0,shaded);animations[key].push(t=>tailPivot.rotation.y=Math.sin(t*.75)*.38);
+  function cat(p,x,y,z,key){const g=group(p,x,y,z);g.rotation.y=-.18;ball(g,.32,.13,.20,0,0,0,dark);const head=group(g);head.name="home-cat-head";ball(head,.145,.105,.12,.24,-.006,.10,dark);for(const xx of [.15,.33]){const shape=new THREE.Shape();shape.moveTo(-.055,0);shape.lineTo(0,.135);shape.lineTo(.055,0);shape.closePath();mesh(head,new THREE.ExtrudeGeometry(shape,{depth:.035,bevelEnabled:false}),xx,.055,.1,dark);}
+    const tailPath=new THREE.CatmullRomCurve3([[-.24,0,.1],[-.36,-.04,.20],[-.43,-.1,.28],[-.54,-.11,.29]].map(V));const tailPivot=group(g,-.24,0,.1);const tailGeometry=new THREE.TubeGeometry(tailPath,35,.026,8,false);tailGeometry.translate(.24,0,-.1);mesh(tailPivot,tailGeometry,0,0,0,dark);animations[key].push(t=>tailPivot.rotation.y=Math.sin(t*.75)*.38);
     for(const xx of [.19,.29])line(head,[[xx-.025,.015,.218],[xx,.001,.225],[xx+.025,.013,.218]],true);
     for(let i=0;i<3;i++)for(const side of [-1,1])line(head,[[.25,-.025,.223],[.25+side*.13,-.025+i*.022,.25]]);
     line(head,[[.19,-.07,.21],[.30,-.075,.25],[.35,-.064,.23]],true);shadow(p,x-.03,y-.12,z+.03,.4,.16,55);

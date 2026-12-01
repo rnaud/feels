@@ -76,11 +76,11 @@ export function createMoreScenes(h){
   for(const dx of [-.10,.34])ball(g,.022,.022,.020,dx,.76,1.225,ink);
   for(let i=0;i<6;i++)line(g,[[-.02+i*.05,.79,1.23],[-.02+i*.05,.73,1.23]]);
   rect(g,.86,.64,1.21,.68,.24,.02,true);
-  // Steering wheel on the left.
-  const wheel=group(g,-.54,.96,1.38);wheel.rotation.x=.34;
-  mesh(wheel,new THREE.TorusGeometry(.27,.022,10,44),0,0,0,ink,false);
-  cyl(wheel,.075,.075,.045,0,0,0,dark);
-  for(const a of [Math.PI,0,-Math.PI/2])rod(wheel,[0,0,0],[Math.cos(a)*.25,Math.sin(a)*.25,0],.014,ink);
+  // Steering wheel on the left, sleek rim leaving both dashboard gauges clearly readable.
+  const wheel=group(g,-.54,.89,1.38);wheel.rotation.x=.36;
+  mesh(wheel,new THREE.TorusGeometry(.25,.015,10,44),0,0,0,ink,false);
+  cyl(wheel,.068,.068,.038,0,0,0,dark);
+  for(const a of [Math.PI,0,-Math.PI/2])rod(wheel,[0,0,0],[Math.cos(a)*.235,Math.sin(a)*.235,0],.011,ink);
   // Paper bakery bag and warm coffee cup on the passenger dash.
   const bag=group(g,.76,.93,.82);bag.rotation.y=-.24;
   box(bag,.24,.28,.16,0,.14,0,paper,.015);
@@ -412,14 +412,14 @@ export function createMoreScenes(h){
   cyl(g,4.3,4.3,.10,0,-.05,-.6,paper);
   for(let r=1.0;r<=3.8;r+=.9)ellipse(g,r,r,0,.008,-.6,false);
   for(const side of [-1,1]){
-   box(g,2.8,4.6,.18,side*2.65,2.3,-4.25,paper,.01);
-   wallHatch(g,side*2.4,1.9,-4.14,1.4,2.8,35);
+   box(g,4.4,5.4,.18,side*3.45,2.65,-4.35,paper,.01);
+   wallHatch(g,side*2.35,1.85,-4.22,1.2,2.4,28);
    // Vertical shutter lips framing the open slit.
-   box(g,.16,4.8,.28,side*1.24,2.4,-4.18,shaded,.02);
+   box(g,.16,5.4,.28,side*1.24,2.65,-4.24,shaded,.02);
   }
-  // Curved dome ribs arching overhead.
+  // Curved dome ribs arching overhead inside the dome shell.
   for(const xOff of [-3.1,-2.2,-1.26,1.26,2.2,3.1]){
-   const pts=[];for(let i=0;i<=16;i++){const a=i/16*Math.PI*.55,y=1.1+Math.sin(a)*3.4,z=-4.15+Math.cos(a)*4.6;pts.push([xOff*(1-Math.sin(a)*.25),y,z]);}
+   const pts=[];for(let i=0;i<=16;i++){const a=i/16*Math.PI*.55,y=1.1+Math.sin(a)*3.4,z=-4.18+Math.cos(a)*4.6;pts.push([xOff*(1-Math.sin(a)*.25),y,z]);}
    line(g,pts,Math.abs(xOff)<1.4);
   }
   for(const y of [1.2,2.35,3.45]){

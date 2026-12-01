@@ -57,10 +57,12 @@ export function createNightStyle(){
  // Re-ink a world built with the ordinary pen kit.
  function apply(world,{paper,shaded,dark,plain,ink}){
   const swap=new Map([[paper,surface(0)],[shaded,surface(.34)],[dark,surface(.68)],[plain,black],[ink,solid]]);
+  const nightWash=new THREE.MeshBasicMaterial({color:nightBackground,transparent:true,opacity:0,depthWrite:false});
   let outline=null;
   world.traverse(object=>{
    const material=object.material;if(!material)return;
    if(swap.has(material))object.material=swap.get(material);
+   else if(material.userData?.isWash){object.material=nightWash;object.visible=false;}
    else if(material.isLineBasicMaterial)object.material=material.color.r>.5?lineBlack:line;
    else if(material.side===THREE.BackSide){
     if(!outline){

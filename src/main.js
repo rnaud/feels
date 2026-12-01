@@ -6,14 +6,17 @@ import { sceneIcons } from './scene-icons.js';
 import './style.css';
 import { setupImmersive } from './immersive.js';
 import { framedFov } from './view-framing.js';
+import { createSempePipeline } from './sempe-pipeline.js';
+import { PAPER_HEX } from './pen-material.js';
 
 const canvas = document.querySelector('#scene');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false }); }
 catch { document.querySelector('#loading').textContent = 'This little world needs a browser with WebGL enabled.'; throw new Error('WebGL is unavailable'); }
-renderer.setClearColor(0xffffff);
+renderer.setClearColor(PAPER_HEX);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const sempe = createSempePipeline(renderer);
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(64, 1, .04, 120);
 const root = new THREE.Group();
@@ -32,7 +35,7 @@ Object.entries(sceneDefinitions).forEach(([key,d],index)=>{
 const cameraTarget = new THREE.Vector3();
 let yaw=0,pitch=0,targetYaw=0,targetPitch=0,pointerX=0,pointerY=0,dragging=false,lastX=0,lastY=0;
 let viewWidth=0,viewHeight=0;
-function resize(){const rect=canvas.getBoundingClientRect();viewWidth=rect.width;viewHeight=rect.height;renderer.setSize(viewWidth,viewHeight,false);camera.aspect=viewWidth/viewHeight;const study=referenceStudies[activeScene];const base=study?study.fov:64;camera.fov=framedFov(base,camera.aspect);camera.updateProjectionMatrix();}
+function resize(){const rect=canvas.getBoundingClientRect();viewWidth=rect.width;viewHeight=rect.height;renderer.setSize(viewWidth,viewHeight,false);sempe.setSize(viewWidth,viewHeight,renderer.getPixelRatio());camera.aspect=viewWidth/viewHeight;const study=referenceStudies[activeScene];const base=study?study.fov:64;camera.fov=framedFov(base,camera.aspect);camera.updateProjectionMatrix();}
 new ResizeObserver(resize).observe(canvas.parentElement);resize();
 function clampGaze(){targetYaw=THREE.MathUtils.clamp(targetYaw,-.78,.78);targetPitch=THREE.MathUtils.clamp(targetPitch,-.4,.43);}
 canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;pointerX=pointerY=0;canvas.setPointerCapture(e.pointerId);});
@@ -49,12 +52,14 @@ const styleSwitch=document.querySelector('#style-switch');
 const chosenStyle={};
 let current={worldKey:'home',animation:referenceStudies.home.animation};
 function styleName(){const styles=referenceStudies[activeScene].styles;return styles?(styles[chosenStyle[activeScene]]?chosenStyle[activeScene]:Object.keys(styles)[0]):null;}
-function applyLook(){
- const study=referenceStudies[activeScene],name=styleName(),style=name?study.styles[name]:null;
- current={worldKey:style?.make?activeScene+':'+name:activeScene,animation:style?.animation||study.animation};
- if(!studyWorlds[current.worldKey])studyWorlds[current.worldKey]=(style?.make||study.make)();
- for(const [key,g]of Object.entries(studyWorlds))g.visible=key===current.worldKey;
- renderer.setClearColor(style?.background??0xffffff);
+ let useSempe=true;
+ function applyLook(){
+  const study=referenceStudies[activeScene],name=styleName(),style=name?study.styles[name]:null;
+  current={worldKey:style?.make?activeScene+':'+name:activeScene,animation:style?.animation||study.animation};
+  if(!studyWorlds[current.worldKey])studyWorlds[current.worldKey]=(style?.make||study.make)();
+  for(const [key,g]of Object.entries(studyWorlds))g.visible=key===current.worldKey;
+  useSempe=!style?.background;
+  renderer.setClearColor(style?.background??PAPER_HEX);
  studySwitch.hidden=!study.reference;
  styleSwitch.hidden=!study.styles;
  styleSwitch.replaceChildren(...Object.entries(study.styles||{}).map(([key,{label}])=>{const button=document.createElement('button');button.dataset.style=key;button.textContent=label;button.setAttribute('aria-pressed',key===name);return button;}));
@@ -134,7 +139,8 @@ function render(){
  sound.setHeading(heading);
  if(!reducedMotion)for(const fn of animations[current.animation])fn(elapsed);
  sound.updateEvents(activeScene,elapsed,studyWorlds[current.worldKey]?.userData.events||[]);
- renderer.render(scene,camera);
+ if(useSempe)sempe.render(scene,camera,studyWorlds[current.worldKey],heading,elevation);
+ else renderer.render(scene,camera);
 }
 render();document.querySelector('#loading').classList.add('loaded');
 
