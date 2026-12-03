@@ -104,3 +104,43 @@ test('stable brush placement stops wandering while scene motion continues, and n
   assert.equal(histories.at(-1),false);assert.equal(seeds.at(-1),0);
   pipeline.dispose();
 });
+
+test('fast settling preserves all 48 stroke layers, reuses a static source, and idles after completion',()=>{
+ const calls=[],seeds=[];
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();
+ const renderer={autoClear:false,current:null,getRenderTarget(){return this.current;},setRenderTarget(rt){this.current=rt;},
+  render(s){calls.push(s);const u=s.children[0]?.material?.uniforms;if(u?.time)seeds.push(u.time.value);}};
+ const p=createPaintingPipeline(renderer,{stableBrushes:true,fastSettle:true});p.setSize(900,600);
+ for(let i=0;i<12;i++)p.render(scene,camera,i*16,{moving:false});
+ assert.equal(p.settled,true);assert.equal(seeds.length,48);
+ assert.deepEqual(seeds,Array.from({length:48},(_,i)=>i/60));
+ assert.equal(calls.filter(s=>s===scene).length,1,'static geometry is rendered once');
+ const done=calls.length;p.render(scene,camera,220,{moving:false});
+ assert.equal(calls.length-done,1,'only the finished painting is displayed');
+ camera.position.x=.3;p.render(scene,camera,236,{moving:false});
+ assert.equal(p.settled,false);assert.equal(seeds.at(-4),0);
+ assert.equal(calls.filter(s=>s===scene).length,2,'a changed view refreshes the source');
+ assert.equal(renderer.current,null);assert.equal(renderer.autoClear,false);p.dispose();
+});
+
+test('pausing a moving source completes its repaint budget without discarding paint',()=>{
+ const history=[];const renderer={autoClear:true,current:null,getRenderTarget(){return this.current;},setRenderTarget(rt){this.current=rt;},
+  render(s){const u=s.children[0]?.material?.uniforms;if(u?.strokes)history.push(u.hasHistory.value);}};
+ const p=createPaintingPipeline(renderer,{stableBrushes:true,fastSettle:true}),scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();p.setSize(600,400);
+ for(let i=0;i<12;i++)p.render(scene,camera,i*16,{moving:true});
+ assert.equal(p.settled,true);
+ p.render(scene,camera,200,{moving:false});assert.equal(p.settled,false);assert.equal(history.at(-1),true);
+ for(let i=1;i<12;i++)p.render(scene,camera,200+i*16,{moving:false});assert.equal(p.settled,true);
+ assert.equal(history.filter(v=>!v).length,1);p.dispose();
+});
+
+
+test('composition group labels do not override the materials of their children',()=>{
+ const colors=[];
+ for(const name of ['neutral','composition-street']){
+  const world=new THREE.Group(),assembly=new THREE.Group();assembly.name=name;assembly.userData.compositionMass=true;world.add(assembly);
+  const paper=new THREE.MeshBasicMaterial(),wall=new THREE.Mesh(new THREE.BoxGeometry(4,3,.1),paper);assembly.add(wall);
+  applyPainting(world,'paris',{paper});colors.push(wall.material.color.getHex());
+ }
+ assert.equal(colors[0],colors[1],'street is an arrangement label, not a tree/foliage material');
+});

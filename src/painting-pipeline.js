@@ -13,7 +13,7 @@ const oilRules=[
  [[.15,.09,0,.48],[.4,1,.08,1],[1,.85,1,.85],[.1,1,.05,38],[.3,.2,.8,.85],[.9,0,0,0],[0,1,0,1],[.01,0,.65,0]],
 ].flat().map(v=>new THREE.Vector4(...v));
 
-export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolution=1400,stableBrushes=false}={}){
+export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolution=1400,stableBrushes=false,fastSettle=false}={}){
  const resolution=new THREE.Vector2(1,1),tileSize=new THREE.Vector2(1,1),strokeGrid=new THREE.Vector2(1,1);
  const target=(extra={})=>new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false,...extra});
  const beauty=target({depthBuffer:true,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType)});
@@ -24,9 +24,9 @@ export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolutio
   const material=new THREE.ShaderMaterial({vertexShader,fragmentShader,uniforms,depthTest:false,depthWrite:false,toneMapped:false});
   const scene=new THREE.Scene();scene.add(new THREE.Mesh(geometry,material));passes.push(material);return {scene,uniforms};
  };
- let frame=0,brushFrame=0,read=0,lastUpdate=-Infinity,disposed=false;
+ let frame=0,brushFrame=0,read=0,lastUpdate=-Infinity,disposed=false,remaining=48,lastMoving=false;
  const paintedView=new THREE.Matrix4(),paintedProjection=new THREE.Matrix4();
- const reset=()=>{frame=0;brushFrame=0;lastUpdate=-Infinity;};
+ const reset=()=>{frame=0;brushFrame=0;remaining=48;lastUpdate=-Infinity;};
  // Local copies of the same paper and Mixbox lookup textures used by the demo.
  // Neutral placeholders exist only until the two local assets have loaded.
  const placeholder=new THREE.DataTexture(new Uint8Array([244,242,235,255]),1,1);placeholder.needsUpdate=true;
@@ -57,7 +57,8 @@ export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolutio
  const draw=(p,rt)=>{renderer.setRenderTarget(rt);renderer.render(p.scene,camera);};
  return {
   reset,
-  get settled(){return (stableBrushes?brushFrame:frame)>=48;},
+  get ready(){return typeof window==='undefined'||(paper!==placeholder&&lut!==placeholder);},
+  get settled(){return fastSettle?remaining===0:(stableBrushes?brushFrame:frame)>=48;},
   setSize(width,height){
    // Reference runs at DPR 1. Bound large desktop buffers without changing
    // brush size: stroke dimensions are relative to the canvas, not pixels.
@@ -81,28 +82,39 @@ export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolutio
    expandPass.uniforms.radius.value=Math.ceil(footprint*h/16)+1;
    reset();
   },
-  render(scene,viewCamera,now=performance.now()){
+  render(scene,viewCamera,now=performance.now(),{moving=true}={}){
    const previous=renderer.getRenderTarget(),autoClear=renderer.autoClear;
    try{
     renderer.autoClear=true;
     viewCamera.updateMatrixWorld();
-    // Camera movement, like object motion, refreshes affected tiles while
-    // retaining their paint. Scene changes and resize explicitly reset history.
-    if(frame===0||now-lastUpdate>=1000/30){
-     lastUpdate=now;const next=1-read,hasHistory=frame>0;
-     if(stableBrushes){
-      // A new view needs all 48 coverage samples, but object motion should not
-      // continuously scatter new brush placements over otherwise finished paint.
-      const changed=viewCamera.matrixWorld.elements.some((v,i)=>Math.abs(v-paintedView.elements[i])>1e-5)||!viewCamera.projectionMatrix.equals(paintedProjection);
-      if(changed){brushFrame=0;paintedView.copy(viewCamera.matrixWorld);paintedProjection.copy(viewCamera.projectionMatrix);}
+    const changed=viewCamera.matrixWorld.elements.some((v,i)=>Math.abs(v-paintedView.elements[i])>1e-5)||!viewCamera.projectionMatrix.equals(paintedProjection);
+    if(fastSettle&&(changed||(lastMoving&&!moving)))remaining=48;
+    lastMoving=moving;
+    const building=fastSettle&&remaining>0;
+    const due=frame===0||building||((!fastSettle||moving)&&now-lastUpdate>=1000/30);
+    if(due){
+     const sourceChanged=frame===0||changed||moving;
+     lastUpdate=now;
+     if(changed){
+      if(stableBrushes)brushFrame=0;
+      paintedView.copy(viewCamera.matrixWorld);paintedProjection.copy(viewCamera.projectionMatrix);
      }
-     renderer.setRenderTarget(beauty);renderer.render(scene,viewCamera);
-     tensorPass.uniforms.cameraPlanes.value.set(viewCamera.near??.1,viewCamera.far??200);draw(tensorPass,tensor);
-     refreshPass.uniforms.history.value=states[read].texture;refreshPass.uniforms.hasHistory.value=hasHistory;draw(refreshPass,states[next]);
-     poolPass.uniforms.state.value=states[next].texture;draw(poolPass,tiles);draw(expandPass,expanded);
-     strokePass.uniforms.time.value=(stableBrushes?Math.min(brushFrame,47):frame)/60;strokePass.uniforms.hasHistory.value=hasHistory;draw(strokePass,strokes);
-     paintPass.uniforms.history.value=paintings[read].texture;paintPass.uniforms.hasHistory.value=hasHistory;draw(paintPass,paintings[next]);
-     lightPass.uniforms.painting.value=paintings[next].texture;read=next;frame++;brushFrame++;
+     // All 48 ordered pigment layers are preserved. A static source and its
+     // tensor are rendered once, then reused for four layers per display frame.
+     if(!fastSettle||sourceChanged){
+      renderer.setRenderTarget(beauty);renderer.render(scene,viewCamera);
+      tensorPass.uniforms.cameraPlanes.value.set(viewCamera.near??.1,viewCamera.far??200);draw(tensorPass,tensor);
+     }
+     const count=building?Math.min(4,remaining):1;
+     for(let i=0;i<count;i++){
+      const next=1-read,hasHistory=frame>0;
+      refreshPass.uniforms.history.value=states[read].texture;refreshPass.uniforms.hasHistory.value=hasHistory;draw(refreshPass,states[next]);
+      poolPass.uniforms.state.value=states[next].texture;draw(poolPass,tiles);draw(expandPass,expanded);
+      strokePass.uniforms.time.value=(stableBrushes?Math.min(brushFrame,47):frame)/60;strokePass.uniforms.hasHistory.value=hasHistory;draw(strokePass,strokes);
+      paintPass.uniforms.history.value=paintings[read].texture;paintPass.uniforms.hasHistory.value=hasHistory;draw(paintPass,paintings[next]);
+      lightPass.uniforms.painting.value=paintings[next].texture;read=next;frame++;brushFrame++;
+      if(fastSettle)remaining=Math.max(0,remaining-1);
+     }
     }
     draw(lightPass,previous);
    }finally{renderer.setRenderTarget(previous);renderer.autoClear=autoClear;}

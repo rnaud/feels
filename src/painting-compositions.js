@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { recomposePainting } from './painting-layouts.js';
 import { artDirection } from './art-direction.js';
 
 const role=(object,color,pattern=0)=>{object.userData.paintRole=color;object.userData.paintPattern=pattern;return object;};
@@ -81,7 +82,6 @@ export function composePainting(world,key,kit){
    break;
   case 'paris':
    world.traverse(o=>{if(o.name==='paris-awning')role(o,'porcelain',2);});
-   vase(-.48,.89,1.06,.52,'secondary');
    break;
   case 'train':
    tags(/distant-hills/,'#4a96a1');tags(/near-hills/,'foliage');
@@ -115,15 +115,15 @@ export function composePainting(world,key,kit){
   case 'rooftop':
    sunset();ridge(-45,1.1,1,'#755b9b');ridge(-30,.6,2,'#b07589');
    world.traverse(o=>{if(o.name==='rooftop-laundry')role(o,o.position.x<0?'secondary':o.position.x>.3?'accent':'porcelain',o.position.x>.3?2:0);});
-   vase(-.35,.87,.74,.6,'accent');
    break;
   case 'ferry':
+   tags(/ferry-lifebuoy/,'accent');
    for(let i=0;i<7;i++)flat(80,4,0,.205,-9-i*6,i%2?'#248fae':'#2978a5');
    stripeCloth(-1.42,.85,.0,.50,.45).rotation.x=-.35;
    break;
   case 'kitchen':
    plane(60,30,0,10,-3.12,'plaster');
-   tileFloor(6,6);stripeCloth(.73,.88,.93,.48,.6).rotation.x=-Math.PI/2;
+   tileFloor(6,6);
    vase(-1.25,.96,-2.6,.60,'secondary');
    break;
   case 'laundromat':
@@ -197,7 +197,6 @@ export function composePainting(world,key,kit){
   case 'lisbon':
    extendWall(-3.85,7.19,3.59);
    const azulejo=plane(6.0,.75,0,.48,-3.68,'accent');role(azulejo,'accent',3);
-   vase(-1.3,.84,.22,.52,'accent');
    break;
   case 'havana':
    extendWall(-3.72,6.79,3.19);
@@ -239,8 +238,6 @@ export function composePainting(world,key,kit){
    break;
   case 'bakery':
    ceiling(3.40);world.traverse(o=>{if(o.name==='bakery-shutter')role(o,'secondary');});
-   stripeCloth(.35,.98,.61,.5,.35).rotation.x=-Math.PI/2;
-
    break;
   case 'hammam':
    const dome=mesh(new THREE.SphereGeometry(4.05,40,20,0,Math.PI*2,0,Math.PI/2),0,3.55,-.4,'plaster');
@@ -272,4 +269,7 @@ export function composePainting(world,key,kit){
    pads.slice(0,4).forEach(o=>flowers(0,.03,0,.42,'secondary',4,o));
    break;
  }
+
+ // Arrange the main masses after the scene has been filled in, before pigment assignment.
+ recomposePainting(world,key,layer,{box,ball,flat,flowers,vase,curtain,mesh,role});
 }

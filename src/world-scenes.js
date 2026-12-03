@@ -136,10 +136,10 @@ export function createWorldScenes(h){
   rect(scroll,0,0,0,.55,1.45,.02,true);rect(scroll,0,0,.025,.42,1.31,.015);
   for(let i=0;i<3;i++)line(scroll,[[-.12,.50-i*.20,.035],[-.02,.40-i*.22,.04],[.10,.46-i*.21,.035]],i===0);
   // Low table, iron pot, two cups.
-  const table=group(g,0,0,.70);
+  const table=group(g,0,0,.70);table.userData.paintPart="table";
   box(table,1.15,.06,.72,0,.34,0,shaded,.012);
   for(const x of [-.47,.47])for(const z of [-.27,.27])rod(table,[x,.32,z],[x,.02,z],.023,shaded);
-  const pot=group(table,0,.37,-.06);
+  const pot=group(table,0,.37,-.06);pot.userData.paintRole="accent";
   ball(pot,.12,.085,.12,0,.085,0,shaded);cyl(pot,.045,.055,.022,0,.178,0,shaded);
   cyl(pot,.020,.028,.085,-.11,.12,0,shaded);rod(pot,[.08,.12,0],[.15,.19,0],.016,ink);cyl(pot,.05,.05,.008,0,.178,0,ink);
   for(const x of [-.34,.34]){const cup=group(table,x,.36,.16);cyl(cup,.070,.056,.078,0,.040,0,paper);ellipse(cup,.064,.064,0,.081,0,true);cyl(cup,.050,.050,.006,0,.082,0,ink);line(cup,[[.06,.030,0],[.095,.055,0]],true);}
@@ -218,12 +218,12 @@ export function createWorldScenes(h){
   animations[key].push(t=>{orange.rotation.z=Math.sin(t*.35)*.009;orange.rotation.x=Math.cos(t*.28)*.006;});
   // Two lanterns and a little tablescape of mint tea.
   for(const x of [-1.92,1.92]){const l=lantern(g,x,2.02,-3.10,.44);animations[key].push(t=>{l.rotation.z=Math.sin(t*.45+x)*.045;l.rotation.x=Math.cos(t*.38+x)*.022;});}
-  const t=group(g,0,0,.85);
+  const t=group(g,0,0,.85);t.userData.paintPart="table";
   mesh(t,new THREE.CylinderGeometry(.56,.56,.055,8),0,.36,0,shaded);
   for(const a of [.4,2.5,4.6])rod(t,[Math.cos(a)*.36,.33,Math.sin(a)*.36],[Math.cos(a)*.44,.02,Math.sin(a)*.44],.022,shaded);
-  const tray=group(t,0,.39,0);mesh(tray,new THREE.CylinderGeometry(.40,.40,.022,40),0,0,0,shaded);
+  const tray=group(t,0,.39,0);tray.userData.paintRole="metal";mesh(tray,new THREE.CylinderGeometry(.40,.40,.022,40),0,0,0,shaded);
   for(const [x,z]of [[-.18,.15],[.14,.16],[.03,-.16]]){
-   const glass=group(tray,x,.02,z);cyl(glass,.052,.043,.095,0,.048,0,paper);cyl(glass,.044,.040,.008,0,.098,0,ink);
+   const glass=group(tray,x,.02,z);glass.userData.paintRole="porcelain";cyl(glass,.052,.043,.095,0,.048,0,paper);cyl(glass,.044,.040,.008,0,.098,0,ink);
    line(glass,[[-.03,.11,0],[-.01,.15,.02],[.02,.13,.03]],true);
   }
   const teapot=group(tray,.03,.02,-.02);ball(teapot,.13,.10,.13,0,.10,0,shaded);cyl(teapot,.042,.050,.022,0,.20,0,ink);rod(teapot,[.10,.13,0],[.22,.20,0],.018,ink);cylinderRim(teapot,.135,.205,.018,shaded);
@@ -259,12 +259,12 @@ export function createWorldScenes(h){
   line(g,[[-2.58,2.42,-3.63],[-2.52,1.30,-3.63]],true);
   for(let i=0;i<8;i++)ball(g,.035,.055,.025,-2.57+Math.sin(i*2.3)*.12,1.30+i*.13,-3.62,dark);
   // Long table, runner, clay jug, two cups, and a bowl of fruit.
-  const t=group(g,0,0,.94);
+  const t=group(g,0,0,.94);t.userData.paintPart="table";
   box(t,1.38,.07,.74,0,.78,0,shaded,.015);
   for(const x of [-.56,.56])for(const z of [-.26,.26])rod(t,[x,.75,z],[x*1.04,.02,z*1.04],.026,shaded);
   box(t,1.16,.012,.43,0,.825,0,paper,.005);
   for(let i=0;i<3;i++)line(t,[[-.60,.834,-.16+i*.16],[.60,.835,-.15+i*.16]],false,false,false);
-  const jug=group(t,-.44,.83,-.02);
+  const jug=group(t,-.44,.83,-.02);jug.userData.paintRole="accent";
   ball(jug,.14,.17,.13,0,.18,0,shaded);cyl(jug,.065,.075,.08,0,.34,0,shaded);rod(jug,[.12,.25,0],[.25,.18,0],.025,shaded);line(jug,[[-.06,.32,0],[0,.38,0],[.07,.32,0]],true);
   for(const x of [.13,.37]){const cup=group(t,x,.83,.12);cyl(cup,.060,.048,.075,0,.04,0,paper);ellipse(cup,.055,.055,0,.079,0,true);cyl(cup,.045,.045,.006,0,.08,0,ink);}
   steam(t,key,.44,.88,.26,.24,.03);
@@ -287,7 +287,7 @@ export function createWorldScenes(h){
    animations[key].push(t=>{pivot.rotation.x=Math.sin(t*.9+i*.9)*.10;pivot.rotation.z=Math.cos(t*.7+i)*.035;});
   }
   // Bougainvillea climbing the shady wall.
-  const pot=group(g,-2.58,0,-2.95);cyl(pot,.22,.16,.32,0,.16,0,shaded);cyl(pot,.24,.24,.045,0,.31,0,paper);
+  const pot=group(g,-2.58,0,-2.95);pot.userData.paintRole="accent";cyl(pot,.22,.16,.32,0,.16,0,shaded);cyl(pot,.24,.24,.045,0,.31,0,paper);
   const vine=group(g,-2.58,.30,-2.96);
   for(const [a,b,c]of [[[0,0,0],[-.12,1.0,.02],[-.05,2.10,.02]],[[-.10,.55,0],[.30,1.25,.01],[.18,1.86,.03]],[[-.08,1.20,0],[-.48,1.62,.01],[-.62,2.02,.02]]])line(vine,[a,b,c],true);
   for(let i=0;i<26;i++){const a=i*2.399,xx=Math.cos(a)*(.18+rnd()*.44),yy=.45+rnd()*1.65,zz=.03+rnd()*.10;const m=mesh(vine,new THREE.CircleGeometry(.045,5),xx,yy,zz,i%3?paper:shaded,false);m.rotation.z=a;}
@@ -313,9 +313,9 @@ export function createWorldScenes(h){
   for(let i=0;i<9;i++){const x=-2.0+i*.50;rod(g,[x,0,.65],[x,.82,.65],.016,shaded);}
   box(g,4.2,.05,.09,0,.84,.65,shaded,.01);
   // The coffee rests on the rail; the street has the middle of the frame.
-  const tray=group(g,.74,.86,.65);
+  const tray=group(g,.74,.86,.65);tray.userData.paintRole="metal";
   box(tray,.38,.022,.26,0,.011,0,shaded,.006);line(tray,[[-.16,.024,0],[0,.026,.02],[.16,.024,0]],true);
-  const glass=group(tray,-.02,.025,.02);cyl(glass,.052,.044,.095,0,.048,0,paper);cyl(glass,.045,.041,.070,0,.055,0,shaded);ball(glass,.046,.012,.046,0,.104,0,paper);ellipse(glass,.050,.050,0,.108,0,true);
+  const glass=group(tray,-.02,.025,.02);glass.userData.paintRole="porcelain";cyl(glass,.052,.044,.095,0,.048,0,paper);cyl(glass,.045,.041,.070,0,.055,0,shaded);ball(glass,.046,.012,.046,0,.104,0,paper);ellipse(glass,.050,.050,0,.108,0,true);
   steam(glass,key,-.02,.14,.02,.20,.03);
   // A woven mat under the seat keeps the balcony floor from feeling empty.
   const mat=group(g,-.25,.014,1.52);
@@ -379,13 +379,13 @@ export function createWorldScenes(h){
   for(let i=0;i<10;i++)line(g,[[-2.45+i*.54,2.61,-.12],[-2.45+i*.54,2.64,-1.02]]);
   for(let i=0;i<8;i++){const x=-2.15+i*.61;rod(g,[x,0,-1.2],[x,.82,-1.2],.016,shaded);}
   rod(g,[-2.3,.84,-1.2],[2.3,.84,-1.2],.030,shaded);
-  const t=group(g,.18,0,1.12);
+  const t=group(g,.18,0,1.12);t.userData.paintPart="table";
   box(t,.92,.06,.56,0,.62,0,shaded,.02);
   for(const x of [-.36,.36])for(const z of [-.19,.19])rod(t,[x,.60,z],[x,.02,z],.022,shaded);
-  const mug=group(t,.30,.65,.14);cyl(mug,.075,.063,.13,0,.065,0,paper);ellipse(mug,.075,.075,0,.132,0,true);
+  const mug=group(t,.30,.65,.14);mug.userData.paintRole="porcelain";cyl(mug,.075,.063,.13,0,.065,0,paper);ellipse(mug,.075,.075,0,.132,0,true);
   rod(mug,[.070,.040,0],[.115,.070,0],.012,paper);rod(mug,[.115,.070,0],[.100,.112,0],.012,paper);
   steam(mug,key,0,.14,0,.24,.03);
-  const kettle=group(t,-.28,.65,-.08);ball(kettle,.12,.085,.11,0,.09,0,shaded);cyl(kettle,.050,.058,.022,0,.17,0,ink);
+  const kettle=group(t,-.28,.65,-.08);kettle.userData.paintRole="secondary";ball(kettle,.12,.085,.11,0,.09,0,shaded);cyl(kettle,.050,.058,.022,0,.17,0,ink);
   cyl(kettle,.018,.025,.075,-.10,.12,0,shaded);rod(kettle,[.09,.12,0],[.16,.17,0],.014,ink);cylinderRim(kettle,.100,.19,.012,shaded);
   // Tea rows, cut into the hillside.
   for(let r=0;r<11;r++){
@@ -458,7 +458,7 @@ export function createWorldScenes(h){
   for(let i=0;i<3;i++)line(g,[[-1.54,.325,-.42+i*.14],[-1.15,.33,-.42+i*.14],[-.76,.325,-.42+i*.14]]);
   box(g,2.1,.10,.46,0,.36,.58,shaded,.02);for(const x of [-.84,.84]){rod(g,[x,.34,-.13],[x,.02,-.16],.020,shaded);rod(g,[x,.34,.13],[x,.02,.16],.020,shaded);}
   box(g,.54,.10,.38,-1.10,.45,.58,paper,.018);for(let i=0;i<3;i++)box(g,.50,.02,.035,-1.10,.515+i*.025,.44+i*.075,shaded,.004);
-  const mug=group(g,.48,.43,.62);cyl(mug,.075,.064,.13,0,.065,0,paper);ellipse(mug,.075,.075,0,.132,0,true);rod(mug,[.070,.040,0],[.115,.070,0],.012,paper);rod(mug,[.115,.070,0],[.100,.112,0],.012,paper);
+  const mug=group(g,.48,.43,.62);mug.userData.paintRole="porcelain";cyl(mug,.075,.064,.13,0,.065,0,paper);ellipse(mug,.075,.075,0,.132,0,true);rod(mug,[.070,.040,0],[.115,.070,0],.012,paper);rod(mug,[.115,.070,0],[.100,.112,0],.012,paper);
   steam(mug,key,0,.14,0,.24,.03);
   const bucket=group(g,-2.20,.10,1.10);mesh(bucket,new THREE.CylinderGeometry(.18,.14,.22,16),0,.11,0,shaded);ellipse(bucket,.18,.18,0,.225,0,true);line(bucket,[[-.14,.20,0],[0,.34,0],[.14,.20,0]],true);
   for(let i=0;i<2;i++){const b=line(g,[[-.09,0,0],[0,.035,0],[.09,0,0]]);const phase=i*2.4;animations[key].push(t=>{b.position.set(-3+i*4+Math.sin(t*.08+phase),1.55+i*.10,-10);});}
@@ -487,14 +487,14 @@ export function createWorldScenes(h){
   for(let i=0;i<3;i++){const car=group(train,i*2.6,0,0);box(car,2.35,1.05,.58,0,.52,0,paper,.03);for(let j=0;j<4;j++)rect(car,-.90+j*.60,.60,.30,.40,.33,.08,true);line(car,[[-1.0,.12,0],[1.0,.12,0]],true);for(const x of [-.75,.75]){const w=cyl(car,.13,.13,.06,x,.05,0,ink);w.rotation.x=Math.PI/2;}}
   occasion(g,key,'local-train',(u)=>{train.visible=u>=0;const t=u<0?0:u;train.position.x=15-36*t;},{start:9,duration:7,period:34,sound:'train',pan:-.35});
   // The stall: counter, stove, kettle, glasses and biscuit jar.
-  const counter=group(g,0,0,.40);
+  const counter=group(g,0,0,.40);counter.userData.paintPart="counter";
   box(counter,1.92,.08,.94,0,.78,0,shaded,.025);
   for(const x of [-.76,.76])for(const z of [-.31,.31])rod(counter,[x,.75,z],[x,.02,z*1.06],.028,shaded);
   box(counter,1.84,.36,.10,0,.55,-.44,shaded,.015);
   const stove=group(counter,-.55,.82,-.04);cyl(stove,.17,.19,.13,0,.065,0,dark);cyl(stove,.12,.12,.03,0,.145,0,ink);
-  const kettle=group(stove,0,.16,0);ball(kettle,.14,.11,.13,0,.09,0,shaded);cyl(kettle,.060,.070,.022,0,.21,0,ink);cyl(kettle,.020,.028,.09,-.12,.14,0,shaded);rod(kettle,[.11,.13,0],[.18,.19,0],.016,ink);steam(kettle,key,0,.24,0,.38,.04);
-  const tray=group(counter,-.02,.82,.22);box(tray,.58,.018,.30,0,.009,0,shaded,.005);
-  for(const x of [-.21,-.07,.07,.21]){const glass=group(tray,x,.018,0);cyl(glass,.046,.038,.092,0,.046,0,paper);cyl(glass,.036,.034,.040,0,.052,0,shaded);ellipse(glass,.046,.046,0,.094,0,true);}
+  const kettle=group(stove,0,.16,0);kettle.userData.paintRole="secondary";ball(kettle,.14,.11,.13,0,.09,0,shaded);cyl(kettle,.060,.070,.022,0,.21,0,ink);cyl(kettle,.020,.028,.09,-.12,.14,0,shaded);rod(kettle,[.11,.13,0],[.18,.19,0],.016,ink);steam(kettle,key,0,.24,0,.38,.04);
+  const tray=group(counter,-.02,.82,.22);tray.userData.paintRole="metal";box(tray,.58,.018,.30,0,.009,0,shaded,.005);
+  for(const x of [-.21,-.07,.07,.21]){const glass=group(tray,x,.018,0);glass.userData.paintRole="porcelain";cyl(glass,.046,.038,.092,0,.046,0,paper);cyl(glass,.036,.034,.040,0,.052,0,shaded);ellipse(glass,.046,.046,0,.094,0,true);}
   const jar=group(counter,.55,.82,-.16);cyl(jar,.12,.13,.22,0,.11,0,shaded);cyl(jar,.125,.125,.025,0,.23,0,ink);for(let i=0;i<5;i++)ball(jar,.035,.020,.030,-.06+i*.03,.20,Math.sin(i)*.03,shaded);
   const cup=group(counter,.30,.82,.24);cyl(cup,.044,.036,.080,0,.040,0,paper);cyl(cup,.036,.033,.045,0,.045,0,dark);ellipse(cup,.044,.044,0,.082,0,true);steam(cup,key,0,.09,0,.20,.025);
   // The tarpaulin, poles and hanging packets.
@@ -502,7 +502,7 @@ export function createWorldScenes(h){
   for(let i=0;i<7;i++)line(g,[[-2.8+i*.93,2.08,-.4],[-2.8+i*.93,2.20,2.0]],i%3===0);
   line(g,[[-2.9,2.16,-.42],[0,2.10,-.42],[2.9,2.16,-.42]],true);
   for(const x of [-2.9,2.9]){rod(g,[x,0,.9],[x,2.1,.9],.045,shaded);rod(g,[x,2.1,.9],[x,2.15,1.9],.025,shaded);}
-  const packets=group(g,0,1.18,.36);
+  const packets=group(g,0,1.18,.36);packets.userData.paintPart="packets";
   const packetPivots=[];for(let i=0;i<7;i++){const x=-1.62+i*.54,p=group(packets,x,0,0);p.name="mumbai-packet-"+i;box(p,.17,.24,.010,0,-.14,0,i%2?shaded:paper,.003);line(p,[[-.06,-.04,.007],[.06,-.04,.007]],true);line(p,[[0,-.26,.007],[0,-.19,.007]],true);packetPivots.push({p,phase:x});}
   line(g,[[-1.85,1.20,.36],[1.85,1.20,.36]],true);
   box(g,5.8,.16,.22,0,2.04,-.34,shaded,.015);for(let i=0;i<5;i++)line(g,[[-2.5+i*1.2,2.11,-.44],[-2.5+i*1.2,1.99,-.26]]);
@@ -535,10 +535,10 @@ export function createWorldScenes(h){
    for(let i=1;i<12;i+=2){const pivot=group(g,-3.3+i*.367,y,z);const sh=new THREE.Shape();sh.moveTo(-.08,0);sh.lineTo(0,-.28);sh.lineTo(.08,0);sh.closePath();mesh(pivot,new THREE.ExtrudeGeometry(sh,{depth:.005,bevelEnabled:false}),0,0,0,i%4?paper:shaded);animations[key].push(t=>{pivot.rotation.z=Math.sin(t*.7+i)*.06;});}
   }
   // A small table, chairs and the bandoneon left on a chair.
-  const table=bistroTable(g,-1.72,-.10,.72);const glass=group(table,.28,.88,.20);cyl(glass,.055,.045,.095,0,.048,0,paper);cyl(glass,.044,.040,.008,0,.098,0,ink);cyl(glass,.045,.045,.045,0,.062,0,shaded);
+  const table=bistroTable(g,-1.72,-.10,.72);const glass=group(table,.28,.88,.20);glass.userData.paintRole="porcelain";cyl(glass,.055,.045,.095,0,.048,0,paper);cyl(glass,.044,.040,.008,0,.098,0,ink);cyl(glass,.045,.045,.045,0,.062,0,shaded);
   for(const [x,z,a]of [[-3.25,-2.4,.25],[-2.0,-2.55,-.2],[2.1,-2.45,.2],[3.35,-2.4,-.25]])bentChair(g,x,z,a);
   bentChair(g,-.98,-.38,.12);
-  const band=group(g,-1.72,.92,-.18);band.name='buenosaires-bandoneon';band.scale.setScalar(1.35);
+  const band=group(g,-1.72,.92,-.18);band.userData.paintRole="accent";band.userData.paintPart="band";band.name='buenosaires-bandoneon';band.scale.setScalar(1.35);
   box(band,.20,.24,.17,-.12,.12,0,paper,.02);box(band,.20,.24,.17,.12,.12,0,paper,.02);
   const bellows=group(band);for(let i=0;i<7;i++)box(bellows,.035,.16,.15,-.075+i*.025,.12,0,i%2?shaded:paper,.002);
   for(const y of [.05,.20])line(band,[[-.26,y,.09],[-.44,y+.12,.09]],true);for(let i=0;i<3;i++){line(band,[[-.15,.05+i*.07,.18],[-.09,.05+i*.07,.18]],true);line(band,[[.09,.05+i*.07,.18],[.15,.05+i*.07,.18]],true);}
@@ -580,7 +580,7 @@ export function createWorldScenes(h){
    if(!dark){for(let k=0;k<3;k++)line(cab,[[x-.14,y-.13+k*.035,.30],[x+.13,y-.12+k*.035,.30]]);if((row+col)%3===0)box(cab,.20,.07,.10,x,y-.10,.30,shaded,.004);}
   }
   // Counter with the day's small work.
-  const counter=group(g,0,0,.48);box(counter,2.85,.08,.94,0,.80,0,shaded,.02);
+  const counter=group(g,0,0,.48);counter.userData.paintPart="counter";box(counter,2.85,.08,.94,0,.80,0,shaded,.02);
   for(const x of [-1.12,1.12])for(const z of [-.31,.31])rod(counter,[x,.77,z],[x,.02,z*1.06],.030,shaded);
   box(counter,2.66,.58,.08,0,.47,-.42,shaded,.015);for(let i=0;i<3;i++)rect(counter,-.82+i*.82,.47,-.37,.66,.34,.012,true);for(let i=0;i<3;i++)ball(counter,.035,.035,.012,-.82+i*.82,.47,-.32,ink);
   const scale=group(counter,-.92,.84,.05);cyl(scale,.12,.15,.035,0,.018,0,shaded);rod(scale,[0,.035,0],[0,.30,0],.008,ink);
@@ -621,25 +621,25 @@ export function createWorldScenes(h){
   // Radio on a crate, a shelf and a fan.
   const crate=group(g,.78,0,-1.55);box(crate,.62,.42,.44,0,.21,0,shaded,.01);line(crate,[[-.28,.05,.22],[0,.17,.22],[.28,.05,.22]],true);
   const radio=group(g,.78,.42,-1.55);box(radio,.54,.30,.22,0,.15,0,shaded,.025);for(let i=0;i<10;i++)line(radio,[[-.20+i*.045,.05,.115],[-.20+i*.045,.25,.115]]);for(const y of [.09,.24]){const d=cyl(radio,.04,.04,.014,.18,y,.12);d.rotation.x=Math.PI/2;}rod(radio,[.16,.30,0],[.40,.79,0],.005,ink);
-  const shelf=group(g,.62,2.02,-3.58);box(shelf,1.15,.05,.26,0,0,0,shaded,.008);for(const x of [-.40,.40])rod(shelf,[x,0,.10],[x,-.18,.10],.010,shaded);for(let i=0;i<3;i++){cyl(shelf,.10,.12,.20,-.34+i*.33,.10,0,shaded);ellipse(shelf,.10,.06,-.34+i*.33,.21,0,true);}
+  const shelf=group(g,.62,2.02,-3.58);shelf.userData.paintPart="shelf";box(shelf,1.15,.05,.26,0,0,0,shaded,.008);for(const x of [-.40,.40])rod(shelf,[x,0,.10],[x,-.18,.10],.010,shaded);for(let i=0;i<3;i++){cyl(shelf,.10,.12,.20,-.34+i*.33,.10,0,shaded);ellipse(shelf,.10,.06,-.34+i*.33,.21,0,true);}
   const calendar=group(g,.15,1.62,-3.62);box(calendar,.46,.58,.035,0,0,0,paper,.006);rect(calendar,0,0,.022,.40,.50,.008,true);for(let i=0;i<3;i++)line(calendar,[[-.17,.16-i*.15,.024],[.15,.16-i*.15,.024]],false,false,false);
   for(const [x,y,w,h]of [[-.62,2.32,.28,.34],[.92,2.30,.32,.38]]){box(g,w,h,.025,x,y,-3.62,paper,.005);rect(g,x,y,-3.60,w-.04,h-.04,.006,true);line(g,[[x-w*.28,y-.08,-3.59],[x+w*.28,y+.10,-3.59]],true);}
   const fan=group(g,.60,0,-1.05);cyl(fan,.20,.24,.08,0,.04,0,dark);rod(fan,[0,.06,0],[0,1.12,0],.020,shaded);const head=group(fan,0,1.20,0);mesh(head,new THREE.TorusGeometry(.22,.018,8,32),0,0,0,ink,false);cyl(head,.14,.14,.12,0,0,0,shaded);const blades=group(head,0,0,.02);for(let i=0;i<4;i++){const p=group(blades);p.rotation.z=i*Math.PI/2;box(p,.38,.09,.015,.17,0,0,shaded,.006);}animations[key].push(t=>{blades.rotation.z=t*7.5;head.rotation.y=Math.sin(t*.32)*.35;});
   const palm=potPlant(g,1.78,0,-2.45,.92,true,key);
   // The domino table and chairs.
-  const table=group(g,-.10,0,.70);box(table,.96,.055,.64,0,.65,0,shaded,.02);for(const x of [-.38,.38])for(const z of [-.23,.23])rod(table,[x,.63,z],[x,.02,z],.022,shaded);
+  const table=group(g,-.10,0,.70);table.userData.paintPart="table";box(table,.96,.055,.64,0,.65,0,shaded,.02);for(const x of [-.38,.38])for(const z of [-.23,.23])rod(table,[x,.63,z],[x,.02,z],.022,shaded);
   const dominoes=[];for(let i=0;i<10;i++){const p=group(table,-.34+(i%5)*.17,.68,-.12+Math.floor(i/5)*.24);box(p,.075,.014,.145,0,0,0,i%2?paper:shaded,.003);for(const yy of [-.035,.035])line(p,[[-.018,.007,yy],[.018,.007,yy]],true);dominoes.push(p);}
   const domino=group(table,.42,.68,.20);domino.name='havana-domino';domino.visible=false;box(domino,.075,.014,.145,0,0,0,paper,.003);for(const yy of [-.035,.035])line(domino,[[-.018,.007,yy],[.018,.007,yy]],true);
   occasion(g,key,'domino',(u)=>{domino.visible=u>=0;const t=u<0?0:u;domino.position.set(.20+t*.22,.68,.08+Math.sin(t*4)*.02);},{start:11,duration:5,period:32,sound:'clack',pan:.3});
   for(const [x,z,a]of [[1.10,.28,-.16]]){const chair=group(g,x,0,z);chair.rotation.y=a;box(chair,.48,.045,.46,0,.45,0,shaded,.012);for(const xx of [-.19,.19])for(const zz of [-.18,.18])rod(chair,[xx,.43,zz],[xx,.02,zz*1.06],.016,shaded);for(const xx of [-.20,.20])rod(chair,[xx,.45,-.20],[xx,.95,-.25],.016,shaded);for(let i=0;i<4;i++)line(chair,[[-.20,.56+i*.10,-.23],[.20,.56+i*.10,-.23]],false,false,false);}
   // A rocking chair, a glass, and the last of the light.
-  const rocker=group(g,-1.28,0,.38);rocker.scale.setScalar(1.12);rocker.rotation.y=-.18;rocker.name='havana-rocking-chair';
+  const rocker=group(g,-1.28,0,.38);rocker.userData.paintPart="rocker";rocker.scale.setScalar(1.12);rocker.rotation.y=-.18;rocker.name='havana-rocking-chair';
   for(const x of [-.38,.38]){const curve=new THREE.CatmullRomCurve3([[x,-.02,-.42],[x,.04,-.28],[x,.06,0],[x,.04,.28],[x,-.02,.42]].map(v=>new THREE.Vector3(...v)));mesh(rocker,new THREE.TubeGeometry(curve,24,.022,6,false),0,0,0,shaded);}
   const seat=group(rocker,0,.44,0);box(seat,.72,.055,.56,0,0,0,shaded,.015);for(const xx of [-.30,.30])rod(seat,[xx,.42,-.22],[xx,.42,.22],.018,shaded);for(const xx of [-.30,.30])rod(seat,[xx,-.02,-.24],[xx,.48,-.30],.018,shaded);for(let i=0;i<5;i++)line(seat,[[-.31,.05+i*.09,-.25],[.31,.05+i*.09,-.25]],false,false,false);
   for(const xx of [-.34,.34])rod(seat,[xx,.06,.22],[xx,.20,.28],.018,shaded);
   animations[key].push(t=>{rocker.rotation.x=Math.sin(t*.62)*.035;});
   const mirror=group(g,-2.42,1.55,-3.60);box(mirror,.78,1.18,.035,0,0,0,paper,.008);rect(mirror,0,0,.022,.70,1.10,.018,true);line(mirror,[[-.28,-.38,.03],[-.10,.15,.03],[.18,-.18,.03],[.30,.30,.03]],true);
-  const glass=group(table,.31,.68,.23);cyl(glass,.055,.045,.10,0,.05,0,paper);ellipse(glass,.055,.055,0,.10,0,true);cyl(glass,.045,.045,.02,0,.04,0,shaded);
+  const glass=group(table,.31,.68,.23);glass.userData.paintRole="porcelain";cyl(glass,.055,.045,.10,0,.05,0,paper);ellipse(glass,.055,.055,0,.10,0,true);cyl(glass,.045,.045,.02,0,.04,0,shaded);
   const lamp=group(g,-.10,2.30,.35);rod(lamp,[0,0,0],[0,-.24,0],.004,ink);mesh(lamp,new THREE.ConeGeometry(.24,.18,20),0,-.34,0,shaded);ball(lamp,.045,.035,.045,0,-.27,0,paper);animations[key].push(t=>{lamp.rotation.z=Math.sin(t*.4)*.03;});
   return g;
  }

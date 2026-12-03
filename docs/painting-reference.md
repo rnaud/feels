@@ -34,3 +34,11 @@ Oil preset: grid 22; size 1.2; variation 0.6; length 1.4; thinness 1.2; roundnes
 - Paper and pigment lookup textures: downloaded from the reference's `/assets/paper/watercolor.png` and `/assets/mixbox-lut.png`; served locally without alteration.
 - Mixbox pigment mixing: [Mixbox by Secret Weapons](https://scrtwpns.com/mixbox/); its polynomial and lookup representation are used by the reference. See the upstream project for licensing terms.
 - Test-only model: **Lemons**, by [freemodels](https://sketchfab.com/uploadingfreemodelseveryday), [source model](https://sketchfab.com/3d-models/lemons-1797641807d946ae9ae2309ddfe6ffd3), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The files preserve the model's embedded attribution. The model does not appear in the production scenes.
+
+## Faster convergence without reducing paint quality
+
+Production enables `fastSettle` in addition to stable brush placement. It executes the same 48 ordered paint iterations in batches of four per displayed frame. For a still scene, it reuses the unchanged beauty/depth image and structure tensor. Once settled, only the final surface-light pass runs. Moving scenes continue refreshing at up to 30 Hz; pausing completes a full refresh budget. A new camera view restarts coverage without discarding pigment history. Resolution, stroke count, brush rules, Mixbox mixing, and relief are unchanged. The reference comparison fixture retains the original scheduling by default.
+
+`test/painting-performance.html` provides a real WebGL comparison. It warms shader programs, waits for both textures, renders identical frozen geometry with each schedule, and hashes the final RGBA pixels. Four alternating runs help avoid favoring a warmed second path. It excludes network loading and initial shader compilation, and is excluded from production builds.
+
+Local Chrome measurements on the redesigned scenes were 2,022–2,103 ms versus 193–217 ms for home and aquarium at 900×600 and home at 390×560. All four final-pixel hashes matched within each comparison. These are local computer measurements, including a phone-sized canvas, not real-phone hardware measurements or a universal startup-time guarantee. The fixture can be rerun against the current layouts.

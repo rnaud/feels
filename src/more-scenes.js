@@ -171,7 +171,7 @@ export function createMoreScenes(h){
   }
   animations[key].push(t=>cups.rotation.y=t*3.8);
   // Centerpiece Osborne firefinder compass table.
-  const stand=group(g,.08,0,.35);
+  const stand=group(g,.08,0,.35);stand.userData.paintPart="stand";
   box(stand,.62,.86,.62,0,.43,0,shaded,.02);
   for(let i=0;i<3;i++)rect(stand,0,.22+i*.22,.32,.48,.16,.012,true);
   cyl(stand,.46,.46,.045,0,.89,0,paper);ellipse(stand,.46,.46,0,.916,0,true);
@@ -228,7 +228,7 @@ export function createMoreScenes(h){
   rod(g,[-2.8,.84,-1.42],[2.8,.84,-1.42],.018,shaded);
   for(const x of [-2.4,-.8,.8,2.4])rod(g,[x,0,-1.42],[x,.84,-1.42],.018,shaded);
   // Low viewing bench with your folded coat and paperback within reach.
-  const bench=group(g,0,0,1.52);
+  const bench=group(g,0,0,1.52);bench.userData.paintPart="bench";
   box(bench,2.45,.075,.56,0,.44,0,shaded,.02);
   for(const x of [-.95,.95])box(bench,.10,.42,.48,x,.21,0,dark,.015);
   ball(bench,.26,.095,.22,.64,.52,.02,paper);
@@ -313,7 +313,7 @@ export function createMoreScenes(h){
   for(const side of [-1,1])box(g,.20,3.3,5.8,side*3.1,1.65,.2,dark,.01);
   wallHatch(g,0,1.8,-2.52,4.4,1.8,55);
   // Wet bench counter across the room.
-  const bench=group(g,0,0,.05);
+  const bench=group(g,0,0,.05);bench.userData.paintPart="bench";
   box(bench,4.8,.08,1.25,0,.84,0,shaded,.018);
   for(const x of [-2.0,2.0])for(const z of [-.45,.45])rod(bench,[x,.82,z],[x,.02,z],.032,dark);
   box(bench,4.5,.16,.08,0,.95,-.58,shaded,.01);
@@ -347,7 +347,7 @@ export function createMoreScenes(h){
   const hand=group(timer,0,.16,.068);line(hand,[[0,0,0],[0,.082,0]],true);
   animations[key].push(t=>hand.rotation.z=-t*(Math.PI*2/30));
   // Central developing tray with dark liquid, submerged print paper and wooden tongs.
-  const tray=group(bench,.08,.88,.16);
+  const tray=group(bench,.08,.88,.16);tray.userData.paintRole="metal";
   box(tray,.78,.07,.58,0,.035,0,paper,.012);
   mesh(tray,new THREE.PlaneGeometry(.70,.50),0,.072,0,ink,false).rotation.x=-Math.PI/2;
   mesh(tray,new THREE.PlaneGeometry(.46,.34),0,.075,0,paper,false).rotation.x=-Math.PI/2;
@@ -429,7 +429,7 @@ export function createMoreScenes(h){
    if(pts.length>2)line(g,pts,y===1.2);
   }
   // Cast-iron equatorial pier and long brass refractor telescope aimed through the slit.
-  const pier=group(g,.32,0,-1.25);
+  const pier=group(g,.32,0,-1.25);pier.userData.paintPart="pier";
   cyl(pier,.32,.44,.14,0,.07,0,dark);cyl(pier,.16,.24,1.38,0,.82,0,shaded);
   box(pier,.36,.28,.34,0,1.62,0,dark,.04);
   const mount=group(pier,0,1.72,0);mount.name='observatory-telescope';
@@ -450,7 +450,7 @@ export function createMoreScenes(h){
   box(stool,.44,.05,.32,0,.52,0,shaded,.01);box(stool,.40,.04,.22,0,.26,.16,shaded,.008);
   for(const dx of [-.18,.18])for(const dz of [-.12,.12])rod(stool,[dx,.50,dz],[dx*1.12,.02,dz*1.12],.016,shaded);
   // Foreground astronomer's desk with star chart, magnifying glass and thermos.
-  const desk=group(g,-.78,0,1.08);desk.rotation.y=.22;
+  const desk=group(g,-.78,0,1.08);desk.userData.paintPart="desk";desk.rotation.y=.22;
   box(desk,1.18,.06,.68,0,.76,0,shaded,.015);
   for(const dx of [-.50,.50])for(const dz of [-.26,.26])rod(desk,[dx,.74,dz],[dx,.02,dz],.024,shaded);
   box(desk,.58,.012,.42,-.12,.80,.02,paper,.004);
@@ -514,7 +514,7 @@ export function createMoreScenes(h){
    m.position.set(mx+Math.sin(t*.42+ph)*.14,my+Math.cos(t*.33+ph)*.10,mz+Math.sin(t*.28+ph)*.08);
   }));
   // Tall rolling baker's rack on the right filled with crusty loaves and baguettes.
-  const rack=group(g,1.58,0,-1.45);rack.rotation.y=-.24;
+  const rack=group(g,1.58,0,-1.45);rack.userData.paintPart="rack";rack.rotation.y=-.24;
   for(const dx of [-.52,.52])for(const dz of [-.34,.34])rod(rack,[dx,.04,dz],[dx,2.15,dz],.016,ink);
   for(let tier=0;tier<4;tier++){
    const y=.48+tier*.48;
@@ -527,7 +527,7 @@ export function createMoreScenes(h){
   }
   steam(rack,key,-.18,1.56,0,.34,.04);steam(rack,key,.24,1.08,0,.30,.04);
   // Foreground baker's table dusted with flour, cooling rack of boules, proofing bowl, espresso.
-  const table=group(g,-.08,0,.72);
+  const table=group(g,-.08,0,.72);table.userData.paintPart="table";
   box(table,2.35,.08,1.02,0,.82,0,paper,.018);
   for(const dx of [-1.02,1.02])for(const dz of [-.38,.38])rod(table,[dx,.80,dz],[dx,.02,dz],.032,shaded);
   shadow(g,-.08,.006,.78,1.25,.55,50);
@@ -607,7 +607,7 @@ export function createMoreScenes(h){
    line(g,[[ox+.08,oy-.04,oz],[tx+.22,.35,tz]],false);
   }
   // Carved marble wall basin (kurna) with brass taps and thin running water stream.
-  const kurna=group(g,-1.02,0,-2.95);
+  const kurna=group(g,-1.02,0,-2.95);kurna.userData.paintPart="kurna";
   box(kurna,.52,.55,.46,0,.28,0,shaded,.02);
   cyl(kurna,.36,.24,.28,0,.68,0,paper);ellipse(kurna,.35,.35,0,.82,0,true);
   mesh(kurna,new THREE.CircleGeometry(.29,28),0,.79,0,ink,false).rotation.x=-Math.PI/2;
@@ -621,7 +621,7 @@ export function createMoreScenes(h){
   // Layered rising steam curls drifting lazily through the light beams.
   for(const [sx,sy,sz,h]of [[-.98,.85,-2.95,1.5],[0,.42,-.55,2.1],[.75,.42,-.35,1.8],[-.55,.42,-.95,1.9],[.45,.42,-1.35,1.6]])steam(g,key,sx,sy,sz,h,.08);
   // Foreground marble ledge beside you with folded pestemal towel and brass bathing bowl (tas).
-  const ledge=group(g,.95,0,1.38);ledge.rotation.y=-.26;
+  const ledge=group(g,.95,0,1.38);ledge.userData.paintPart="ledge";ledge.rotation.y=-.26;
   box(ledge,1.35,.44,.62,0,.22,0,paper,.02);
   box(ledge,.44,.075,.32,-.26,.48,.02,shaded,.02).name="hammam-towel";
   for(let i=0;i<5;i++)line(ledge,[[-.46,.52,-.08+i*.045],[-.06,.52,-.08+i*.045]],i%2===0);
@@ -689,7 +689,7 @@ export function createMoreScenes(h){
   rod(bag,[-.12,.88,-.06],[.12,.88,-.06],.012,ink);
   for(const dx of [-.15,.15])ball(bag,.035,.035,.025,dx,.035,0,ink);
   // Parked airliner nose and swept wing outside the glass with blinking wingtip beacon.
-  const parked=group(g,-2.2,.95,-8.6);parked.rotation.y=.24;
+  const parked=group(g,-2.2,.95,-8.6);parked.userData.paintPart="parked";parked.rotation.y=.24;
   cyl(parked,.58,.58,3.4,0,.45,0,paper).rotation.z=Math.PI/2;
   ball(parked,.85,.56,.56,1.72,.42,0,paper);
   for(let i=0;i<5;i++)ball(parked,.05,.07,.04,.85-i*.42,.56,.56,ink);
@@ -782,7 +782,7 @@ export function createMoreScenes(h){
    ropePos.needsUpdate=true;
   });
   // Foreground tufted leather bench with folded pamphlet and leaning umbrella.
-  const bench=group(g,0,0,1.75);bench.name="gallery-bench";
+  const bench=group(g,0,0,1.75);bench.userData.paintPart="bench";bench.name="gallery-bench";
   box(bench,2.45,.18,.74,0,.44,0,shaded,.05);
   for(const dx of [-.78,0,.78])ball(bench,.028,.015,.028,dx,.535,0,ink);
   for(const dx of [-1.02,1.02])for(const dz of [-.24,.24])rod(bench,[dx,.36,dz],[dx,.02,dz],.026,dark);

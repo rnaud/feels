@@ -30,6 +30,7 @@ export function applyPainting(world, key, kit) {
   const roleFor = object => {
     for(let node=object;node&&node!==world;node=node.parent) {
       if(node.userData.paintRole)return node.userData.paintRole;
+      if(node.userData.compositionMass)continue;
       const name=node.name;
       if(/hill|grass|tree|foliage|reeds|tea-row|vine|maple|acacia/.test(name))return 'foliage';
       if(/water|pool|tank|fountain/.test(name))return 'accent';

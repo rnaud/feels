@@ -1,0 +1,37 @@
+<!doctype html>
+<html><head><meta charset="UTF-8"><link rel="icon" href="/favicon.svg"><title>Painting settling comparison</title><style>body{margin:0;background:#faf8f3;font:13px system-ui}canvas{display:block}pre{white-space:pre-wrap;padding:16px}</style></head>
+<body><pre id="results">Comparing the same 48 paint layers at the same resolution…</pre>
+<script type="module">
+import * as THREE from 'three';
+import { createReferenceScenes } from '../src/reference-scenes.js';
+import { createPaintingPipeline } from '../src/painting-pipeline.js';
+const params=new URLSearchParams(location.search),width=Number(params.get('width')||900),height=Number(params.get('height')||600);
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(width,height);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.prepend(renderer.domElement);
+const scene=new THREE.Scene(),root=new THREE.Group(),animations={};scene.add(root);
+const definitions=createReferenceScenes({root,animations}),key=params.get('scene')||'home',view=definitions[key],world=view.make();
+for(const fn of animations[view.animation])fn(0);
+renderer.setClearColor(world.userData.painting.background);
+const camera=new THREE.PerspectiveCamera(view.fov,width/height,.04,120);camera.position.fromArray(view.eye);
+camera.lookAt(camera.position.clone().add(new THREE.Vector3(Math.sin(view.yaw)*Math.cos(view.pitch),Math.sin(view.pitch),-Math.cos(view.yaw)*Math.cos(view.pitch))));
+const nextFrame=()=>new Promise(requestAnimationFrame),pipelines=[];
+async function make(fastSettle){
+ const p=createPaintingPipeline(renderer,{stableBrushes:true,fastSettle});p.setSize(width,height);pipelines.push(p);
+ while(!p.ready)await nextFrame();return p;
+}
+// Keep shader programs warm for both paths; exclude network and compilation.
+const warm=await make(true);while(!warm.settled){await nextFrame();warm.render(scene,camera,performance.now(),{moving:false});}
+const results=[];
+for(const fast of [false,true,false,true]){
+ const pipeline=await make(fast),start=performance.now();let displayedFrames=0;
+ while(!pipeline.settled){await nextFrame();pipeline.render(scene,camera,performance.now(),{moving:false});displayedFrames++;}
+ const gl=renderer.getContext(),pixels=new Uint8Array(width*height*4);gl.readPixels(0,0,width,height,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
+ const milliseconds=performance.now()-start;
+ const digest=await crypto.subtle.digest('SHA-256',pixels),hash=[...new Uint8Array(digest)].map(v=>v.toString(16).padStart(2,'0')).join('');
+ results.push({fast,width,height,milliseconds:Math.round(milliseconds),displayedFrames,hash});
+ document.querySelector('#results').textContent=JSON.stringify(results,null,2);
+}
+window.paintingBenchmark={scene:key,results,identical:results.every(r=>r.hash===results[0].hash)};
+document.querySelector('#results').textContent=JSON.stringify(window.paintingBenchmark,null,2);
+for(const p of pipelines)p.dispose();
+</script></body></html>

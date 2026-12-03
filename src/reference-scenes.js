@@ -180,6 +180,7 @@ export function createReferenceScenes({root,animations}) {
     return hatch(p,seg,true);
   }
   function window(p,x,y,z,w,h,{cross=false,rounded=.025}={}){
+    p=group(p);p.userData.paintPart="window";
     for(const dx of [-1,1])box(p,.075,h,.11,x+dx*w/2,y,z+.025,shaded);for(const dy of [-1,1])box(p,w,.075,.11,x,y+dy*h/2,z+.025,shaded);
     rect(p,x,y,z,w,h,rounded,true);rect(p,x,y,z+.018,w-.10,h-.10,Math.max(.02,rounded-.05));rect(p,x,y,z+.032,w-.21,h-.21,Math.max(.015,rounded-.10),true);
     // Geometry outside the opening is hidden by the white wall around it.
@@ -205,15 +206,15 @@ export function createReferenceScenes({root,animations}) {
   }
   function coffee(p,x,y,z,key,scale=1){const g=group(p,x,y,z);g.scale.setScalar(scale);saucer(g,0,0,0);cup(g,0,.025,0,key);return g;}
   function book(p,x,y,z,w=.53,d=.38,angle=0){const g=group(p,x,y,z);paintRole(g,"accent");g.rotation.y=angle;box(g,w,.065,d,0,0,0,shaded,.008);box(g,w+.02,.012,d+.02,0,.04,0);box(g,w+.02,.012,d+.02,0,-.04,0);for(let i=0;i<4;i++)line(g,[[-w*.46,-.025+i*.014,d*.505],[0,-.025+i*.014,d*.505],[w*.46,-.026+i*.014,d*.505]]);return g;}
-  function bistroTable(p,x,z,r=.9,h=.82){const g=group(p,x,0,z);paintRole(g,"wood");cyl(g,r,r,.035,0,h,0);ellipse(g,r,r,0,h+.018,0,true);cyl(g,.045,.065,h-.06,0,h/2,0,shaded);for(let i=0;i<3;i++){const a=i*2.094;line(g,[[0,.24,0],[Math.sin(a)*.13,.12,Math.cos(a)*.13],[Math.sin(a)*.44,.04,Math.cos(a)*.44]],true);rod(g,[0,.24,0],[Math.sin(a)*.43,.04,Math.cos(a)*.43],.018,shaded);}shadow(g,-.10,.012,.06,r*.7,r*.42,55);return g;}
-  function bentChair(p,x,z,angle=0,home=false){const g=group(p,x,0,z);paintRole(g,"wood");g.rotation.y=angle;cyl(g,.27,.28,.04,0,.48,0,shaded);ellipse(g,.28,.28,0,.50,0,true);
+  function bistroTable(p,x,z,r=.9,h=.82){const g=group(p,x,0,z);g.userData.paintPart="table";paintRole(g,"wood");cyl(g,r,r,.035,0,h,0);ellipse(g,r,r,0,h+.018,0,true);cyl(g,.045,.065,h-.06,0,h/2,0,shaded);for(let i=0;i<3;i++){const a=i*2.094;line(g,[[0,.24,0],[Math.sin(a)*.13,.12,Math.cos(a)*.13],[Math.sin(a)*.44,.04,Math.cos(a)*.44]],true);rod(g,[0,.24,0],[Math.sin(a)*.43,.04,Math.cos(a)*.43],.018,shaded);}shadow(g,-.10,.012,.06,r*.7,r*.42,55);return g;}
+  function bentChair(p,x,z,angle=0,home=false){const g=group(p,x,0,z);g.userData.paintPart="chair";paintRole(g,"wood");g.rotation.y=angle;cyl(g,.27,.28,.04,0,.48,0,shaded);ellipse(g,.28,.28,0,.50,0,true);
     for(const xx of [-.22,.22])for(const zz of [-.20,.20])rod(g,[xx,.49,zz],[xx*1.3,.02,zz*1.3],.013,shaded);
     const path=new THREE.CatmullRomCurve3([[-.27,.48,-.20],[-.29,1.03,-.23],[-.20,1.20,-.24],[.20,1.20,-.24],[.29,1.03,-.23],[.27,.48,-.20]].map(V));mesh(g,new THREE.TubeGeometry(path,70,.023,10,false),0,0,0,shaded);
     if(home){for(const xx of [-.14,.14])rod(g,[xx,.50,-.23],[xx,1.17,-.23],.008,shaded);for(const yy of [.66,.84,1.01])line(g,[[-.27,yy,-.225],[0,yy+.006,-.225],[.27,yy,-.225]]);for(const xx of [-.28,.28])ball(g,.038,.045,.038,xx,1.22,-.23,shaded);}
     else{const inner=new THREE.CatmullRomCurve3([[-.19,.50,-.23],[-.19,.96,-.25],[0,1.10,-.25],[.19,.96,-.25],[.19,.50,-.23]].map(V));mesh(g,new THREE.TubeGeometry(inner,48,.013,8,false),0,0,0,shaded);}
     return g;
   }
-  function upholstered(p,x,z,angle=0){const g=group(p,x,0,z);paintRole(g,"accent");g.rotation.y=angle;box(g,1.0,.25,.91,0,.46,0,shaded,.12);const back=box(g,1.04,1.05,.23,0,.94,-.37,shaded,.17);back.rotation.x=-.08;for(const xx of [-.49,.49]){box(g,.21,.42,.88,xx,.67,.0,shaded,.10);line(g,[[xx,.89,-.29],[xx,.91,.05],[xx,.85,.34]],true);}rect(g,0,1.02,-.23,.77,.75,.18);line(g,[[-.39,.61,.31],[0,.59,.36],[.39,.61,.31]],true);for(const xx of [-.37,.37])for(const zz of [-.30,.30])rod(g,[xx,.37,zz],[xx*1.12,.02,zz*1.12],.033,shaded);shadow(g,0,.01,.08,.6,.43,75);return g;}
+  function upholstered(p,x,z,angle=0){const g=group(p,x,0,z);g.userData.paintPart="armchair";paintRole(g,"accent");g.rotation.y=angle;box(g,1.0,.25,.91,0,.46,0,shaded,.12);const back=box(g,1.04,1.05,.23,0,.94,-.37,shaded,.17);back.rotation.x=-.08;for(const xx of [-.49,.49]){box(g,.21,.42,.88,xx,.67,.0,shaded,.10);line(g,[[xx,.89,-.29],[xx,.91,.05],[xx,.85,.34]],true);}rect(g,0,1.02,-.23,.77,.75,.18);line(g,[[-.39,.61,.31],[0,.59,.36],[.39,.61,.31]],true);for(const xx of [-.37,.37])for(const zz of [-.30,.30])rod(g,[xx,.37,zz],[xx*1.12,.02,zz*1.12],.033,shaded);shadow(g,0,.01,.08,.6,.43,75);return g;}
   function readingLamp(p,x,y,z,s=1){const g=group(p,x,y,z);g.scale.setScalar(s);cyl(g,.12,.15,.025,0,.012,0,ink);const path=new THREE.CatmullRomCurve3([[0,0,0],[-.03,.32,0],[-.16,.64,0],[-.28,.78,0],[-.40,.78,0],[-.47,.68,0]].map(V));mesh(g,new THREE.TubeGeometry(path,40,.010,8,false),0,0,0,ink,false);const profile=new THREE.CubicBezierCurve(new THREE.Vector2(.14,0),new THREE.Vector2(.13,.07),new THREE.Vector2(.07,.12),new THREE.Vector2(.025,.12)).getPoints(15);mesh(g,new THREE.LatheGeometry(profile,36),-.47,.55,0,dark);return g;}
   function tree(p,x,y,z,s=1,leaves=true){const g=group(p,x,y,z);paintRole(g,"foliage");g.scale.setScalar(s);
     const trunk=new THREE.CatmullRomCurve3([[0,0,0],[.035,.7,.01],[-.035,1.45,0],[.07,2.15,.02]].map(V));paintRole(mesh(g,new THREE.TubeGeometry(trunk,32,.038,9,false),0,0,0,shaded),"wood");line(g,[[-.035,0,.04],[-.01,.8,.05],[-.06,1.4,.04],[.025,2.12,.05]],true);
@@ -324,7 +325,7 @@ export function createReferenceScenes({root,animations}) {
     }
     rain(g,key,0,2.35,-2.03,3.12,1.76,28);const sleeper=cat(g,-.56,1.53,-1.62,key);occasion(g,key,'cat-wakes',(u,e)=>{sleeper.userData.head.position.y=e*.09;sleeper.userData.head.rotation.y=e*.55;},{start:10,duration:8,period:47,sound:'fabric',pan:-.2});
     const t=bistroTable(g,.08,.95,1.6);coffee(t,0,.85,.05,key,1.34);const c=bentChair(g,1.40,-.95,-.10,true);c.scale.setScalar(1.35);return g;}
-  function cafeFacade(p,x,z){const f=group(p,x,0,z);f.rotation.y=-.10;box(f,5.7,6.8,.8,0,3.4,0,paper,.008);
+  function cafeFacade(p,x,z){const f=group(p,x,0,z);f.userData.paintPart="facade";f.rotation.y=-.10;box(f,5.7,6.8,.8,0,3.4,0,paper,.008);
     // Shopfront recess, glazing bars, pilasters and the sloped canvas canopy.
     box(f,5.25,1.65,.08,0,.91,.45,dark);for(let i=0;i<6;i++){const xx=-2.35+i*.94;box(f,.055,1.58,.12,xx,.91,.56,shaded);rect(f,xx+.40,.93,.53,.72,1.40,.015);}
     for(const xx of [-2.7,2.7]){box(f,.18,2.14,.28,xx,1.07,.52,shaded);box(f,.29,.12,.36,xx,2.12,.56);box(f,.29,.12,.36,xx,.08,.56);}
@@ -383,17 +384,17 @@ export function createReferenceScenes({root,animations}) {
     const clouds=group(g);clouds.name='train-clouds';
     for(const offset of [-24,0,24]){const tile=group(clouds,offset);for(const [x,y,size]of [[-4,2.5,.42],[3.8,2.2,.55],[10,2.6,.30]])line(tile,[[x-size,y,-18],[x-size*.4,y+.09,-18],[x,y+.16,-18],[x+size*.4,y+.04,-18],[x+size,y,-18],[x-size,y,-18]]);}
     animations[key].push(t=>clouds.position.x=-((t*.035)%24));
-    const t=group(g,.05,0,.30);box(t,1.65,.065,1.10,0,.86,0,shaded,.055);cup(t,-.40,.90,-.09,key,.85,true);book(t,.30,.96,.12,.59,.41,-.18);shadow(t,-.42,.898,-.07,.18,.13,40);shadow(t,.30,.90,.12,.33,.2,50);
+    const t=group(g,.05,0,.30);t.userData.paintPart="table";box(t,1.65,.065,1.10,0,.86,0,shaded,.055);cup(t,-.40,.90,-.09,key,.85,true);book(t,.30,.96,.12,.59,.41,-.18);shadow(t,-.42,.898,-.07,.18,.13,40);shadow(t,.30,.90,.12,.33,.2,50);
     for(const side of [-1,1]){const s=group(g,side*2.20,0,-.1);s.rotation.y=side*.13;box(s,.98,1.60,.23,0,.90,0,paper,.20);box(s,.98,.18,1.15,0,.25,.44,shaded,.12);line(s,[[-.43,.47,.13],[0,.52,.14],[.43,.47,.13]],true);wallHatch(s,-side*.40,.85,.13,.07,1.3,95);}return g;}
   function archGeometry(w,h,depth){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h-w/2);s.absarc(0,h-w/2,w/2,Math.PI,0,true);s.lineTo(w/2,0);s.closePath();return new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:false,curveSegments:32});}
   function cabin(){const key='cabinStudy',g=group(root);window(g,-2.20,2.15,-3.2,1.85,2.48);fir(g,-2.8,.20,-4.6,1.45);fir(g,-1.65,.2,-4.6,1.0);rain(g,key,-2.20,2.15,-3.30,1.55,2.18,20,true);
-    const f=group(g,.20,0,-2.7);mesh(f,archGeometry(1.58,2.40,.36),0,.12,-.30,shaded);mesh(f,archGeometry(.96,1.36,.06),0,.17,.09,ink);box(f,1.82,.10,.68,0,.10,.1,shaded);box(f,1.69,.07,.53,0,.19,.10);
+    const f=group(g,.20,0,-2.7);f.userData.paintPart="hearth";mesh(f,archGeometry(1.58,2.40,.36),0,.12,-.30,shaded);mesh(f,archGeometry(.96,1.36,.06),0,.17,.09,ink);box(f,1.82,.10,.68,0,.10,.1,shaded);box(f,1.69,.07,.53,0,.19,.10);
     for(let i=0;i<29;i++){const y=.27+i*.068,width=y<1.72?.75:Math.sqrt(Math.max(0,.79*.79-(y-1.73)**2));if(width<.05)continue;for(const side of [-1,1]){const inner=y<1.05?.50:y<1.53?Math.sqrt(Math.max(0,.48*.48-(y-1.05)**2)):.03;if(width>inner)segment(f,[side*inner,y,.071],[side*width,y,.071]);}}
     const rim=[];for(let i=0;i<27;i++){const a=i/26*Math.PI;rim.push([Math.cos(a)*.76,1.72+Math.sin(a)*.76,.072]);}line(f,rim,true);
     for(let i=0;i<4;i++){const log=cyl(f,.055,.055,.55,(i-1.5)*.08,.31,.22,shaded);log.rotation.z=.9+i*.3;}
     for(let i=0;i<3;i++){const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(-.18,.14,-.025,.32,.02,.51);sh.bezierCurveTo(.10,.31,.19,.12,0,0);const flame=mesh(f,new THREE.ExtrudeGeometry(sh,{depth:.04,bevelEnabled:false}),-.13+i*.13,.37,.19,plain,false);paintRole(flame,'ochre');animations[key].push(t=>{flame.scale.y=.72+(i===1?.35:0)+Math.sin(t*2.2+i)*.20;flame.rotation.z=Math.sin(t*1.7+i)*.09;});}
     embers(g,key,f);upholstered(g,1.95,-.05,-.30);const t=bistroTable(g,-.82,.92,.60);coffee(t,0,.85,0,key,.85);shadow(g,.3,.015,-2.3,1.1,.36,95);return g;}
-  function foldingChair(p,x,z,angle=0){const g=group(p,x,0,z);g.rotation.y=angle;for(const xx of [-.28,.28]){rod(g,[xx,.02,.35],[xx,1.25,-.30],.014,shaded);rod(g,[xx,.02,-.32],[xx,.55,.28],.014,shaded);ball(g,.025,.025,.025,xx,.47,.02,ink);}
+  function foldingChair(p,x,z,angle=0){const g=group(p,x,0,z);g.userData.paintPart="chair";g.rotation.y=angle;for(const xx of [-.28,.28]){rod(g,[xx,.02,.35],[xx,1.25,-.30],.014,shaded);rod(g,[xx,.02,-.32],[xx,.55,.28],.014,shaded);ball(g,.025,.025,.025,xx,.47,.02,ink);}
     for(let i=0;i<4;i++)box(g,.60,.024,.12,0,.52,-.18+i*.14,shaded,.008);for(let i=0;i<3;i++)box(g,.60,.12,.022,0,.88+i*.15,-.23-i*.036,shaded,.008);shadow(g,-.05,.011,.02,.40,.35,75);
     const geo=new THREE.PlaneGeometry(.39,.77,16,30),a=geo.attributes.position;for(let i=0;i<a.count;i++){const xx=a.getX(i),v=(a.getY(i)+.385)/.77;a.setXYZ(i,xx,1.22-v*.69,-.27+.08*Math.sin(v*Math.PI)+.018*Math.cos(xx*65));}const cloth=group(g);g.userData.cloth=cloth;const clothPaper=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.DoubleSide});mesh(cloth,geo,.16,0,.06,clothPaper,false);
     for(let i=0;i<6;i++){const xx=-.01+i*.063;const pts=[];for(let j=0;j<=20;j++){const v=j/20;pts.push([xx,1.22-v*.69,-.204+.08*Math.sin(v*Math.PI)+.018*Math.cos((xx-.16)*65)]);}line(cloth,pts,i%3===0);}
@@ -427,7 +428,7 @@ export function createReferenceScenes({root,animations}) {
       for(let row=0;row<8;row++){const zz=-d*.31+row*d*.075,pts=[];for(let k=1;k<7;k++){const u=.12+k*.105;pts.push([side*u*w*.5,.04+Math.sin(u*Math.PI)*.045+u*.02,zz+Math.sin(k)*.001]);}line(page,pts);}
       line(page,[[0,.039,-d/2],[side*w*.25,.094,-d/2],[side*w*.5,.059,-d/2],[side*w*.5,.059,d/2],[side*w*.25,.094,d/2],[0,.039,d/2]]);}
     line(g,[[0,.032,-d/2],[0,.034,0],[0,.032,d/2]],true);shadow(g,-.04,-.014,.03,w*.55,d*.44,70);return g;}
-  function bookstore(){const key='bookstoreStudy',g=group(root);const shelf=group(g,-1.65,0,-2.6);shelf.rotation.y=.08;box(shelf,1.06,3.30,.12,0,1.65,-.20,dark);for(const x of [-.56,.56])box(shelf,.075,3.42,.42,x,1.71,0,shaded);
+  function bookstore(){const key='bookstoreStudy',g=group(root);const shelf=group(g,-1.65,0,-2.6);shelf.userData.paintPart="shelf";shelf.rotation.y=.08;box(shelf,1.06,3.30,.12,0,1.65,-.20,dark);for(const x of [-.56,.56])box(shelf,.075,3.42,.42,x,1.71,0,shaded);
     for(let row=0;row<6;row++){const yy=.20+row*.61;box(shelf,1.20,.065,.48,0,yy,.02,shaded);if(row===5)continue;let xx=-.48;for(let i=0;i<10;i++){const bw=.065+rnd()*.045,bh=.38+rnd()*.14;const b=box(shelf,bw,bh,.28,xx+bw/2,yy+.045+bh/2,.045,i%6===row?dark:paper,.005);b.name="bookshop-spine";b.rotation.z=(rnd()-.5)*.13;line(b,[[-bw*.32,-bh*.37,.145],[-bw*.32,bh*.35,.145]]);for(const by of [-bh*.29,bh*.30])segment(b,[-bw*.43,by,.147],[bw*.43,by,.147]);xx+=bw+.008;if(xx>.44)break;}}
     window(g,1.70,2.30,-2.9,1.72,2.63,{cross:true});book(g,1.87,1.06,-2.57,.32,.24,-.12);cyl(g,.055,.075,.23,1.30,1.15,-2.63,paper);
     const outside=group(g,3.1,0,-3.7);outside.name='bookshop-outside-tree';
@@ -473,7 +474,7 @@ export function createReferenceScenes({root,animations}) {
   function jazz(){const key='jazzStudy',g=group(root);
     box(g,5.9,.16,2.1,0,.08,-3.4,shaded);for(let i=0;i<19;i++)line(g,[[-2.85+i*.31,.17,-4.4],[-2.85+i*.31,.17,-2.35]]);
     // Small upright piano: lid, exposed keys, pedals, and a player seen in profile.
-    const piano=group(g,-1.28,.17,-3.55);piano.rotation.y=.12;box(piano,1.82,1.28,.47,0,.65,0,shaded);box(piano,1.94,.07,.56,0,1.32,.01);box(piano,1.80,.11,.48,0,.76,.38);box(piano,1.67,.025,.37,0,.835,.40);
+    const piano=group(g,-1.28,.17,-3.55);piano.userData.paintPart="piano";piano.rotation.y=.12;box(piano,1.82,1.28,.47,0,.65,0,shaded);box(piano,1.94,.07,.56,0,1.32,.01);box(piano,1.80,.11,.48,0,.76,.38);box(piano,1.67,.025,.37,0,.835,.40);
     for(let i=0;i<25;i++){const xx=-.79+i*.065;line(piano,[[xx,.852,.26],[xx,.852,.56]]);if(![2,6].includes(i%7))box(piano,.034,.035,.18,xx,.863,.31,ink,.003);}
     for(const xx of [-.8,.8])box(piano,.08,.75,.10,xx,.38,.48,shaded);for(const xx of [-.1,.1])rod(piano,[xx,.14,.25],[xx,.08,.52],.018,shaded);
     const player=person(g,-1.23,.19,-2.50,.98,true,true);player.rotation.y=Math.PI;player.userData.arms.visible=false;
@@ -481,7 +482,7 @@ export function createReferenceScenes({root,animations}) {
     animations[key].push(t=>{upper.rotation.z=Math.sin(t*.9)*.025;player.userData.head.rotation.x=Math.sin(t*1.4)*.055;});box(g,.55,.08,.36,-1.23,.84,-2.5,shaded);for(const xx of [-1.45,-1.01])rod(g,[xx,.82,-2.5],[xx,.18,-2.5],.025);
     occasion(g,key,'pianist-glance',(u,e)=>{player.userData.head.rotation.y=e*.65;},{start:18,duration:5,period:42,sound:'jazz',pan:-.4});
     // A shaped double-bass body, strings and scroll, resting between songs.
-    const bass=group(g,1.20,.34,-3.40);bass.rotation.z=-.10;const shape=new THREE.Shape();shape.moveTo(0,0);shape.bezierCurveTo(-.55,0,-.52,.52,-.24,.60);shape.bezierCurveTo(-.12,.68,-.43,.91,-.25,1.08);shape.bezierCurveTo(-.10,1.19,.10,1.19,.25,1.08);shape.bezierCurveTo(.43,.91,.12,.68,.24,.60);shape.bezierCurveTo(.52,.52,.55,0,0,0);
+    const bass=group(g,1.20,.34,-3.40);bass.userData.paintPart="bass";bass.rotation.z=-.10;const shape=new THREE.Shape();shape.moveTo(0,0);shape.bezierCurveTo(-.55,0,-.52,.52,-.24,.60);shape.bezierCurveTo(-.12,.68,-.43,.91,-.25,1.08);shape.bezierCurveTo(-.10,1.19,.10,1.19,.25,1.08);shape.bezierCurveTo(.43,.91,.12,.68,.24,.60);shape.bezierCurveTo(.52,.52,.55,0,0,0);
     mesh(bass,new THREE.ExtrudeGeometry(shape,{depth:.17,bevelEnabled:true,bevelSize:.025,bevelThickness:.02,bevelSegments:2,steps:1}),0,0,0,shaded);box(bass,.09,.85,.10,0,1.32,.10,ink);ball(bass,.08,.09,.055,0,1.79,.10,shaded);rod(bass,[0,0,.08],[0,-.18,.08],.012,ink);
     for(let i=0;i<4;i++)line(bass,[[-.027+i*.018,.16,.21],[-.027+i*.018,1.72,.16]]);for(const xx of [-.18,.18])line(bass,[[xx-.02,.34,.20],[xx+.02,.48,.21],[xx,.62,.20]],true);box(bass,.25,.03,.04,0,.36,.22,shaded);
     rod(g,[.5,.17,-2.65],[.5,1.67,-2.65],.012,ink);rod(g,[.5,1.67,-2.65],[.84,1.74,-2.65],.012,ink);ball(g,.07,.026,.026,.85,1.74,-2.65,ink);for(const dx of [-.18,.18])rod(g,[.5,.35,-2.65],[.5+dx,.17,-2.5],.012);
@@ -499,12 +500,12 @@ export function createReferenceScenes({root,animations}) {
   function ferry(){const key='ferryStudy',g=group(root);
     line(g,[[-25,1.0,-26],[0,1.03,-26],[25,1.0,-26]]);movingWater(g,key,'ferry-water',.8);
     for(let i=0;i<13;i++){const xx=-3.6+i*.6;rod(g,[xx,0,-2.3],[xx,1.25,-2.3],.02,shaded);}for(const yy of [.47,.88,1.28])rod(g,[-3.7,yy,-2.3],[3.7,yy,-2.3],.024,shaded);
-    const hanger=group(g,1.45,1.28,-2.15);const buoy=group(hanger,0,-.45,0);animations[key].push(t=>{hanger.rotation.z=Math.sin(t*.80)*.13;hanger.rotation.x=Math.sin(t*.65)*.09;});mesh(buoy,new THREE.TorusGeometry(.39,.10,12,64));for(let i=0;i<4;i++){const a=i*Math.PI/2;const band=mesh(buoy,new THREE.TorusGeometry(.39,.103,8,12,.26),0,0,.003,ink,false);band.rotation.z=a-.13;}const rope=[];for(let i=0;i<=64;i++){const a=i/64*6.283;rope.push([Math.cos(a)*.53,Math.sin(a)*.53,0]);}line(buoy,rope,true);
+    const hanger=group(g,1.45,1.28,-2.15);hanger.name='ferry-lifebuoy';const buoy=group(hanger,0,-.45,0);animations[key].push(t=>{hanger.rotation.z=Math.sin(t*.80)*.13;hanger.rotation.x=Math.sin(t*.65)*.09;});mesh(buoy,new THREE.TorusGeometry(.39,.10,12,64));for(let i=0;i<4;i++){const a=i*Math.PI/2;const band=mesh(buoy,new THREE.TorusGeometry(.39,.103,8,12,.26),0,0,.003,ink,false);band.rotation.z=a-.13;}const rope=[];for(let i=0;i<=64;i++){const a=i/64*6.283;rope.push([Math.cos(a)*.53,Math.sin(a)*.53,0]);}line(buoy,rope,true);
     // Lighthouse on a tiny headland, far beyond the deck.
     const land=group(g,-4.4,.75,-21);land.name='ferry-shore';animations[key].push(t=>land.position.x=((35.6-t*.12)%80+80)%80-40);line(land,[[-2.3,0,0],[-1.5,.18,0],[-.4,.30,0],[.9,.22,0],[2.2,0,0]],true);cyl(land,.17,.29,1.4,0,.88,0);cyl(land,.30,.30,.09,0,1.61,0,shaded);cyl(land,.19,.19,.30,0,1.8,0);mesh(land,new THREE.ConeGeometry(.30,.21,20),0,2.05,0,shaded);for(const xx of [-.13,.13])rod(land,[xx,1.66,.16],[xx,1.96,.16],.01,ink);rect(land,0,.57,.28,.13,.28,.02);
     const crossing=group(g,0,.43,-13);crossing.name='ferry-fishing-boat';box(crossing,1.1,.19,.36,0,0,0,shaded,.08);box(crossing,.34,.31,.29,-.13,.25,0);rod(crossing,[.1,.1,0],[.1,.85,0],.012);line(crossing,[[-.42,.1,0],[.1,.8,0],[.47,.1,0]]);
     occasion(g,key,'fishing-boat',(u)=>{crossing.visible=u>=0;crossing.position.x=-17+34*Math.max(0,u);crossing.position.y=.43+Math.sin(u*30)*.025;},{start:17,duration:22,period:74,sound:'horn',pan:-.4});
-    const bench=group(g,-1.65,0,.05);bench.rotation.y=.10;for(let i=0;i<5;i++){box(bench,1.40,.055,.10,0,.50,-.25+i*.12,shaded);box(bench,1.40,.10,.055,0,.79+i*.13,-.31,shaded);}for(const xx of [-.55,.55]){rod(bench,[xx,.48,.20],[xx,.03,.25],.025);rod(bench,[xx,.03,-.30],[xx,1.32,-.30],.025);}book(bench,.12,.59,.03,.42,.29,.05);
+    const bench=group(g,-1.65,0,.05);bench.userData.paintPart="bench";bench.rotation.y=.10;for(let i=0;i<5;i++){box(bench,1.40,.055,.10,0,.50,-.25+i*.12,shaded);box(bench,1.40,.10,.055,0,.79+i*.13,-.31,shaded);}for(const xx of [-.55,.55]){rod(bench,[xx,.48,.20],[xx,.03,.25],.025);rod(bench,[xx,.03,-.30],[xx,1.32,-.30],.025);}book(bench,.12,.59,.03,.42,.29,.05);
     const bollard=group(g,1.9,0,.8);cyl(bollard,.13,.18,.34,0,.17,0,shaded);rod(bollard,[-.25,.30,0],[.25,.30,0],.055,shaded);for(let i=0;i<5;i++)ellipse(g,.38-i*.04,.30-i*.03,1.65,.02+i*.008,1.15,true);
     for(let i=0;i<11;i++)line(g,[[-4,.003,-2+i*.42],[4,.003,-2+i*.42]]);for(let i=0;i<3;i++)gullFlight(g,key,-2+i*2.3,2.3+i*.20,-9,.8);return g;}
   function kitchen(){const key='kitchenStudy',g=group(root);

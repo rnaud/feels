@@ -17,7 +17,7 @@ catch { document.querySelector('#loading').textContent = 'This little world need
 renderer.setClearColor(PAPER_HEX);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const painting = createPaintingPipeline(renderer, { stableBrushes: true });
+const painting = createPaintingPipeline(renderer, { stableBrushes: true, fastSettle: true });
 let movementEnabled = !reducedMotion && new URLSearchParams(location.search).get('motion') === 'moving';
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(64, 1, .04, 120);
@@ -153,15 +153,15 @@ function render(){
  const smoothing=reducedMotion?1:.065;
  yaw+=(targetYaw+px-yaw)*smoothing;pitch+=(targetPitch+py-pitch)*smoothing;
  const study=referenceStudies[activeScene];
- const view=study,heading=view.yaw+yaw+(camera.aspect<.8?({cabin:-.10,ferry:-.18,bookstore:.04,porch:.28}[activeScene]||0):0),elevation=view.pitch+pitch;
+ const view=study,heading=view.yaw+yaw+(view.portraitYaw??0)*THREE.MathUtils.clamp((1.35-camera.aspect)/.45,0,1),elevation=view.pitch+pitch;
  camera.position.fromArray(view.eye);
  cameraTarget.set(Math.sin(heading)*Math.cos(elevation),Math.sin(elevation),-Math.cos(heading)*Math.cos(elevation)).add(camera.position);
  camera.lookAt(cameraTarget);
  sound.setHeading(heading);
  for(const fn of animations[current.animation])fn(elapsed);
  sound.updateEvents(activeScene,elapsed,studyWorlds[current.worldKey]?.userData.events||[]);
- painting.render(scene,camera);
- canvas.dataset.paintingReady=String(painting.settled);
+ painting.render(scene,camera,performance.now(),{moving:movementEnabled});
+ canvas.dataset.paintingReady=String(painting.ready&&painting.settled);
 }
 render();document.querySelector('#loading').classList.add('loaded');
 

@@ -38,7 +38,7 @@ export function createBerlinScene(h){
   for(const [x,y,w,hh,r]of [[-3.02,1.42,.20,.13,.15],[-2.86,1.60,.14,.14,-.2],[-2.98,1.78,.22,.09,.05],[-2.84,1.30,.11,.16,.3]]){const s=group(g,x,y,-.462);s.rotation.z=r;box(s,w,hh,.006,0,0,0,paper,.002);line(s,[[-w*.3,0,.006],[w*.3,0,.006]],true);}
 
   // The booth: two decks, a mixer, a small lamp, and someone who is not in a hurry.
-  const booth=group(g,0,0,-3.25);
+  const booth=group(g,0,0,-3.25);booth.userData.paintPart="booth";
   box(booth,2.4,1.02,.78,0,.51,0,dark,.015);rect(booth,0,.52,.40,2.1,.78,.02,true);
   for(let i=0;i<9;i++)line(booth,[[-.92+i*.23,.18,.40],[-.92+i*.23,.86,.40]]);
   box(booth,2.56,.05,.90,0,1.045,0,shaded,.01);
@@ -124,7 +124,7 @@ export function createBerlinScene(h){
   occasion(g,key,'smoke-machine',(u,e)=>{fog.visible=u>=0;const v=Math.max(0,u);fog.scale.setScalar(Math.max(.001,e*(.8+v*1.1)));fog.position.set(-1.55+v*.5,.34+v*.26,-2.95+v*.9);},{start:14,duration:10,period:46,sound:'hiss',pan:-.3});
 
   // Within reach: a cable-drum table, two bottles, a cloakroom tag, earplugs.
-  const table=group(g,.62,0,1.42);
+  const table=group(g,.62,0,1.42);table.userData.paintPart="table";
   cyl(table,.64,.64,.05,0,.025,0,shaded);cyl(table,.25,.25,.70,0,.40,0,shaded);cyl(table,.64,.64,.05,0,.775,0,paper);ellipse(table,.64,.64,0,.802,0,true);ellipse(table,.07,.07,0,.802,0,true);
   for(let i=0;i<6;i++){const a=i*Math.PI/3+.3;ball(table,.018,.008,.018,Math.cos(a)*.18,.803,Math.sin(a)*.18,ink);}
   for(let i=0;i<9;i++){const a=i*.7;line(table,[[Math.cos(a)*.25,.08,Math.sin(a)*.25],[Math.cos(a)*.25,.72,Math.sin(a)*.25]]);}
