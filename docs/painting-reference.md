@@ -21,6 +21,7 @@ Oil preset: grid 22; size 1.2; variation 0.6; length 1.4; thinness 1.2; roundnes
 - WebGL uses bottom-up texture coordinates. Tensor Y, paper sampling, and the final surface light are adapted consistently. Floating-point/hash precision and the WebGL scene renderer can produce individual stroke differences; this is not claimed to be pixel-identical.
 - The production scene view fills its existing frame and caps render buffers at 1,400 pixels. The controlled comparison enables the reference's white margin and allows 2,560 pixels, matching the browser used for visual validation.
 - Optional video input, disabled outline controls, and the demo's settings panel are not included. The unused transparency history is omitted because outlines are disabled. The demo's flow fallback is disabled for its 3D scene and is likewise disabled here.
+- The production view offers Still (default) and Movement. Still pauses the scene clock while painting continues to converge. Production also holds the stroke-placement seed after 48 passes to reduce moving-scene shimmer; camera changes restart the coverage sequence without clearing paint. This is an intentional temporal adjustment, not part of the original reference. The comparison fixture keeps the unmodified, continuously advancing reference seed.
 - Changes to scenes and canvas size explicitly reset history. Camera movement uses selective refresh, as in the reference's default mode.
 
 ## Comparison fixture

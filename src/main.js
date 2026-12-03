@@ -17,7 +17,8 @@ catch { document.querySelector('#loading').textContent = 'This little world need
 renderer.setClearColor(PAPER_HEX);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const painting = createPaintingPipeline(renderer);
+const painting = createPaintingPipeline(renderer, { stableBrushes: true });
+let movementEnabled = !reducedMotion && new URLSearchParams(location.search).get('motion') === 'moving';
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(64, 1, .04, 120);
 const root = new THREE.Group();
@@ -53,6 +54,25 @@ const styleSwitch=document.querySelector('#style-switch');
 const chosenStyle={};
 let current={worldKey:'home',animation:referenceStudies.home.animation};
 function styleName(){const styles=referenceStudies[activeScene].styles;return styles?(styles[chosenStyle[activeScene]]?chosenStyle[activeScene]:Object.keys(styles)[0]):null;}
+function updateViewUrl(){
+ const params=new URLSearchParams({scene:activeScene}),name=styleName();
+ if(name&&name!==Object.keys(referenceStudies[activeScene].styles)[0])params.set('style',name);
+ params.set('motion',movementEnabled?'moving':'still');
+ history.replaceState(null,'','?'+params);
+}
+function updateMotionButtons(){
+ for(const button of document.querySelectorAll('[data-motion]'))button.setAttribute('aria-pressed',String((button.dataset.motion==='moving')===movementEnabled));
+ canvas.dataset.motion=movementEnabled?'moving':'still';
+ document.querySelector('.look-hint>span').textContent=movementEnabled?'Move slowly. Look around.':'Drag slowly. Look around.';
+}
+for(const button of document.querySelectorAll('[data-motion]'))button.addEventListener('click',()=>{
+ movementEnabled=button.dataset.motion==='moving';
+ // Hold the current gaze when pausing; only deliberate dragging moves a still painting.
+ targetYaw=yaw;targetPitch=pitch;pointerX=pointerY=0;
+ updateMotionButtons();updateViewUrl();
+});
+updateMotionButtons();
+
 
  function applyLook(){
  painting.reset();
@@ -64,7 +84,7 @@ function styleName(){const styles=referenceStudies[activeScene].styles;return st
  studySwitch.hidden=!study.reference;
  styleSwitch.hidden=!study.styles;
  styleSwitch.replaceChildren(...Object.entries(study.styles||{}).map(([key,{label}])=>{const button=document.createElement('button');button.dataset.style=key;button.textContent=label;button.setAttribute('aria-pressed',key===name);return button;}));
- history.replaceState(null,'','?scene='+activeScene+(name&&name!==Object.keys(study.styles)[0]?'&style='+name:''));
+ updateViewUrl();
  resize();reset(true);
 }
 styleSwitch.addEventListener('click',event=>{const button=event.target.closest('[data-style]');if(!button||button.getAttribute('aria-pressed')==='true')return;chosenStyle[activeScene]=button.dataset.style;const restore=[targetYaw,targetPitch,yaw,pitch];applyLook();[targetYaw,targetPitch,yaw,pitch]=restore;styleSwitch.querySelector('[aria-pressed="true"]').focus({preventScroll:true});});
@@ -128,8 +148,8 @@ const clock=new THREE.Clock();
 const sceneTimes=Object.fromEntries(sceneKeys.map(key=>[key,0]));
 function render(){
  requestAnimationFrame(render);const delta=Math.min(clock.getDelta(),.05);if(document.hidden)return;
- const elapsed=sceneTimes[activeScene]+(reducedMotion?0:delta);sceneTimes[activeScene]=elapsed;
- const px=reducedMotion?0:pointerX*.22,py=reducedMotion?0:-pointerY*.14;
+ const elapsed=sceneTimes[activeScene]+(movementEnabled?delta:0);sceneTimes[activeScene]=elapsed;
+ const px=reducedMotion||!movementEnabled?0:pointerX*.22,py=reducedMotion||!movementEnabled?0:-pointerY*.14;
  const smoothing=reducedMotion?1:.065;
  yaw+=(targetYaw+px-yaw)*smoothing;pitch+=(targetPitch+py-pitch)*smoothing;
  const study=referenceStudies[activeScene];
@@ -138,7 +158,7 @@ function render(){
  cameraTarget.set(Math.sin(heading)*Math.cos(elevation),Math.sin(elevation),-Math.cos(heading)*Math.cos(elevation)).add(camera.position);
  camera.lookAt(cameraTarget);
  sound.setHeading(heading);
- if(!reducedMotion)for(const fn of animations[current.animation])fn(elapsed);
+ for(const fn of animations[current.animation])fn(elapsed);
  sound.updateEvents(activeScene,elapsed,studyWorlds[current.worldKey]?.userData.events||[]);
  painting.render(scene,camera);
  canvas.dataset.paintingReady=String(painting.settled);
