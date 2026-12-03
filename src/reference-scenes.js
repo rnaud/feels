@@ -125,7 +125,7 @@ export function createReferenceScenes({root,animations}) {
       samples=curve.getPoints(Math.max(16,points.length*9));
     }
     const g=new THREE.BufferGeometry().setFromPoints(samples);
-    const m=new THREE.Line(g,white?lineWhite:lineInk);p.add(m);
+    const m=new THREE.Line(g,white?lineWhite:lineInk);m.userData.paintStructural=heavy&&!white;p.add(m);
     if(heavy&&!white){
       const second=samples.map((v,i)=>v.clone().add(new THREE.Vector3(Math.sin(i*.7+1.2)*.0045,.0028+Math.cos(i*.9)*.0018,Math.cos(i*.5)*.0025)));
       m.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(second),lineFaint));
@@ -205,7 +205,7 @@ export function createReferenceScenes({root,animations}) {
     animations[key].push(t=>wisps.forEach((positions,strand)=>{for(let i=0;i<positions.count;i++){const u=i/(positions.count-1);positions.setXYZ(i,strand*.06-.03+Math.sin(u*9-t*1.5+strand)*.04*u,.30*u,Math.cos(u*7-t*1.1+strand)*.035*u);}positions.needsUpdate=true;}));return g;
   }
   function coffee(p,x,y,z,key,scale=1){const g=group(p,x,y,z);g.scale.setScalar(scale);saucer(g,0,0,0);cup(g,0,.025,0,key);return g;}
-  function book(p,x,y,z,w=.53,d=.38,angle=0){const g=group(p,x,y,z);paintRole(g,"accent");g.rotation.y=angle;box(g,w,.065,d,0,0,0,shaded,.008);box(g,w+.02,.012,d+.02,0,.04,0);box(g,w+.02,.012,d+.02,0,-.04,0);for(let i=0;i<4;i++)line(g,[[-w*.46,-.025+i*.014,d*.505],[0,-.025+i*.014,d*.505],[w*.46,-.026+i*.014,d*.505]]);return g;}
+  function book(p,x,y,z,w=.53,d=.38,angle=0){const g=group(p,x,y,z);g.userData.paintDetail=true;paintRole(g,"accent");g.rotation.y=angle;box(g,w,.065,d,0,0,0,shaded,.008);box(g,w+.02,.012,d+.02,0,.04,0);box(g,w+.02,.012,d+.02,0,-.04,0);for(let i=0;i<4;i++)line(g,[[-w*.46,-.025+i*.014,d*.505],[0,-.025+i*.014,d*.505],[w*.46,-.026+i*.014,d*.505]]);return g;}
   function bistroTable(p,x,z,r=.9,h=.82){const g=group(p,x,0,z);g.userData.paintPart="table";paintRole(g,"wood");cyl(g,r,r,.035,0,h,0);ellipse(g,r,r,0,h+.018,0,true);cyl(g,.045,.065,h-.06,0,h/2,0,shaded);for(let i=0;i<3;i++){const a=i*2.094;line(g,[[0,.24,0],[Math.sin(a)*.13,.12,Math.cos(a)*.13],[Math.sin(a)*.44,.04,Math.cos(a)*.44]],true);rod(g,[0,.24,0],[Math.sin(a)*.43,.04,Math.cos(a)*.43],.018,shaded);}shadow(g,-.10,.012,.06,r*.7,r*.42,55);return g;}
   function bentChair(p,x,z,angle=0,home=false){const g=group(p,x,0,z);g.userData.paintPart="chair";paintRole(g,"wood");g.rotation.y=angle;cyl(g,.27,.28,.04,0,.48,0,shaded);ellipse(g,.28,.28,0,.50,0,true);
     for(const xx of [-.22,.22])for(const zz of [-.20,.20])rod(g,[xx,.49,zz],[xx*1.3,.02,zz*1.3],.013,shaded);
@@ -421,7 +421,7 @@ export function createReferenceScenes({root,animations}) {
     const t=bistroTable(g,.1,.15,.61);coffee(t,0,.85,-.05,key,.78);const chair=foldingChair(g,1.27,-.06,-.25);chair.userData.cloth.name="seaside-striped-cloth";flutterInk(chair.userData.cloth,key,{top:1.22,length:.69,amplitude:.13,speed:.9});
     for(let i=0;i<7;i++)line(g,[[-3.3+i*.72,.34,-5.4-i*.10],[-3.1+i*.72,.35,-5.4-i*.10],[-2.8+i*.72,.34,-5.4-i*.10]]);
     for(let i=0;i<3;i++)gullFlight(g,key,-3+i*2.5,1.9+i*.18,-13,.65);return g;}
-  function openBook(p,x,y,z,w=.94,d=.62){const g=group(p,x,y,z);g.rotation.y=-.06;
+  function openBook(p,x,y,z,w=.94,d=.62){const g=group(p,x,y,z);g.userData.paintDetail=true;g.rotation.y=-.06;
     for(const side of [-1,1]){const page=group(g);if(side>0)g.userData.turningPage=page;const geo=new THREE.PlaneGeometry(w/2,d,18,20);geo.rotateX(-Math.PI/2);const a=geo.attributes.position;
       for(let i=0;i<a.count;i++){const u=(a.getX(i)+w/4)/(w/2),xx=side*u*w/2,zz=a.getZ(i);a.setXYZ(i,xx,.025+Math.sin(u*Math.PI)*.045+u*.02,zz);}if(side<0){const idx=geo.index;for(let j=0;j<idx.count;j+=3){const b=idx.getX(j+1);idx.setX(j+1,idx.getX(j+2));idx.setX(j+2,b);}}geo.computeVertexNormals();if(side>0)mesh(g,geo.clone(),0,-.005,0,paper,false);const pageMat=penPaper();pageMat.side=THREE.DoubleSide;mesh(page,geo,0,.012,0,pageMat,false);
       for(let layer=0;layer<3;layer++)line(g,[[0,.018-layer*.010,-d/2],[side*w*.25,.055-layer*.010,-d/2],[side*w*.5,.03-layer*.010,-d/2],[side*w*.5,.03-layer*.010,d/2],[side*w*.25,.055-layer*.010,d/2],[0,.018-layer*.010,d/2]],layer===2);

@@ -17,7 +17,7 @@ catch { document.querySelector('#loading').textContent = 'This little world need
 renderer.setClearColor(PAPER_HEX);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const painting = createPaintingPipeline(renderer, { stableBrushes: true, fastSettle: true });
+const painting = createPaintingPipeline(renderer, { stableBrushes: true, fastSettle: true, painterly: true });
 let movementEnabled = !reducedMotion && new URLSearchParams(location.search).get('motion') === 'moving';
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(64, 1, .04, 120);

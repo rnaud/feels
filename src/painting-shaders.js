@@ -137,7 +137,7 @@ void main(){ivec2 tile=ivec2(gl_FragCoord.xy),limit=ivec2(tileSize)-1;float pixe
 export const strokesShader = `
 ${helpers}
 uniform sampler2D source,tensor,refreshTiles;uniform vec2 resolution,strokeGrid;
-uniform bool frameEnabled;uniform vec2 frameHalfSize;
+uniform bool frameEnabled,painterly;uniform vec2 frameHalfSize;
 uniform vec4 rules[32];uniform int padding;uniform float time;uniform bool hasHistory;
 varying vec2 vUv;
 void main(){
@@ -160,14 +160,20 @@ void main(){
   chosenGrain=mix(chosenGrain,rules[r+4],weight);chosenRelief=mix(chosenRelief,rules[r+5].x,weight);
   chosenBend=mix(chosenBend,rules[r+5].w,weight);adaptiveStrength=mix(adaptiveStrength,rules[r+7].z,weight);
  }
+ if(painterly){
+  chosenGrain.x*=.70;chosenGrain.y=max(chosenGrain.y,.14);chosenGrain.w=max(chosenGrain.w,.65);
+  chosenPaint.w*=.70;chosenRelief*=.65;chosenShape.y*=1.12;chosenShape.z*=.90;
+ }
  vec4 profile=strokeProfile(cell),field=texelFetch(tensor,coord,0);
+ if(painterly)field.a=max(field.a,.72);
  float size=chosenShape.x*mix(1.,profile.x,chosenPaint.x)*mix(1.,field.a,adaptiveStrength);
  float strokeLength=chosenShape.y*mix(1.,profile.y,chosenPaint.x),thinness=chosenShape.z*mix(1.,profile.z,chosenPaint.x);
  float roundness=clamp(chosenShape.w+chosenPaint.x*(profile.w-.35),0.,1.);
  vec2 direction=vec2(field.r-field.g,2.*field.b);float angle=0.;
  if(length(direction)>1e-8)angle=.5*atan(direction.y,direction.x)+1.57079632679;
  vec3 hsv=rgbToHsv(base);float hueShift=random(p)<.75?mix(-.02,.01,random(p+1.)):mix(-.04,.04,random(p+1.));
- hsv.x+=chosenPaint.z*hueShift;hsv.y=clamp(hsv.y*1.2,0.,1.);
+ hsv.x+=chosenPaint.z*hueShift*(painterly?.55:1.);hsv.y=clamp(hsv.y*(painterly?1.06:1.2),0.,1.);
+ if(painterly){angle+=(random(cell+vec2(37.7,9.3))-.5)*.24;hsv.z*=mix(.97,1.035,random(cell+vec2(5.1,23.8)));}
  vec3 pigment=pow(max(hsvToRgb(hsv),vec3(0)),vec3(1./2.2));
  if(record==0)gl_FragColor=vec4(p,vec2(2./strokeLength,2.8*thinness)/size);
  else if(record==1)gl_FragColor=vec4(cos(angle),sin(angle),roundness,1.+chosenBend);
@@ -178,13 +184,24 @@ void main(){
 
 export const paintingShader = `
 ${helpers}
-uniform sampler2D strokes,refreshTiles,history,paper,lut;uniform vec2 resolution,strokeGrid;
-uniform bool hasHistory,frameEnabled;uniform vec2 frameHalfSize;uniform int padding;varying vec2 vUv;
+uniform sampler2D strokes,refreshTiles,history,paper,lut,source;uniform vec2 resolution,strokeGrid;
+uniform bool hasHistory,frameEnabled,painterly;uniform vec2 frameHalfSize;uniform int padding;varying vec2 vUv;
 vec4 recordAt(ivec2 cell,int record){return texelFetch(strokes,ivec2(cell.x,cell.y+record*int(strokeGrid.y)),0);}
 void main(){
  ivec2 coord=ivec2(gl_FragCoord.xy);float aspect=resolution.x/resolution.y;
  if(hasHistory&&texelFetch(refreshTiles,coord/16,0).r<=0.){gl_FragColor=texelFetch(history,coord,0);return;}
  vec3 col=texture2D(paper,vUv*vec2(aspect,1.)).rgb;float height=0.;
+ if(painterly){
+  // A fully covered, softly blocked-in first coat prevents white paper holes.
+  // It uses the same current source and is retained by the pigment history.
+  vec2 texel=1./resolution;
+  vec3 ground=texture2D(source,vUv).rgb*4.;
+  ground+=texture2D(source,clamp(vUv+vec2(3,0)*texel,texel*.5,1.-texel*.5)).rgb;
+  ground+=texture2D(source,clamp(vUv-vec2(3,0)*texel,texel*.5,1.-texel*.5)).rgb;
+  ground+=texture2D(source,clamp(vUv+vec2(0,3)*texel,texel*.5,1.-texel*.5)).rgb;
+  ground+=texture2D(source,clamp(vUv-vec2(0,3)*texel,texel*.5,1.-texel*.5)).rgb;
+  col=pow(max(ground/8.,vec3(.001)),vec3(1./2.2))*.96;
+ }
  if(frameEnabled&&any(greaterThan(abs(vUv-.5),frameHalfSize)))col=vec3(1);
  if(hasHistory){vec4 previous=texelFetch(history,coord,0);col=previous.rgb;height=previous.a;}
  ivec2 cell=ivec2(floor(vUv*22.*vec2(aspect,1.)))+padding;
@@ -205,7 +222,10 @@ void main(){
   vec4 pigment=recordAt(candidate,2),grain=recordAt(candidate,4);
   vec2 brush=proceduralBrush(brushUV,shapeMask,vec2(coord),surface.xy,grain,surface.z);
   if(brush.x>.01&&pigment.a>0.){
-   float amount=brush.x*pigment.a;col=mixPigments(col,pigment.rgb,amount,lut);
+   float amount=brush.x*pigment.a;
+   // Bristle loading changes pigment within a mark, without a white gloss overlay.
+   vec3 loadedPigment=pigment.rgb*(painterly?(.94+.10*brush.y):1.);
+   col=mixPigments(col,loadedPigment,amount,lut);
    height=mix(height,brush.y*surface.w,amount);
   }
  }
@@ -213,27 +233,27 @@ void main(){
 }`;
 
 export const lightShader = `
-uniform sampler2D painting,paper;uniform vec2 resolution,frameHalfSize;uniform bool frameEnabled;varying vec2 vUv;
+uniform sampler2D painting,paper;uniform vec2 resolution,frameHalfSize;uniform bool frameEnabled,painterly;varying vec2 vUv;
 void main(){
  ivec2 size=ivec2(resolution),coord=clamp(ivec2(vUv*resolution),ivec2(0),size-1);
  vec4 paint=texelFetch(painting,coord,0);float aspect=resolution.x/resolution.y;
  bool onFrame=frameEnabled&&any(greaterThan(abs(vUv-.5),frameHalfSize));
  if(onFrame&&paint.a<=0.){gl_FragColor=vec4(1);return;}
- float paperAmount=(onFrame?0.:.15)*mix(1.,.25,clamp(paint.a,0.,1.)),dx=0.,dy=0.;
+ float paperAmount=(onFrame?0.:(painterly?.05:.15))*mix(1.,.25,clamp(paint.a,0.,1.)),dx=0.,dy=0.;
  for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
   ivec2 neighbor=clamp(coord+ivec2(x,y),ivec2(0),size-1);
   float height=texelFetch(painting,neighbor,0).a;
   vec2 uv=(vec2(neighbor)+.5)/resolution;
   float paperHeight=dot(texture2D(paper,uv*vec2(aspect,1.)).rgb,vec3(.299,.587,.114));
-  height=height*.15+paperHeight*paperAmount;
+  height=height*(painterly?.11:.15)+paperHeight*paperAmount;
   dx+=height*float(x)*(y==0?2.:1.);dy+=height*float(y)*(x==0?2.:1.);
  }
- vec3 normal=normalize(vec3(-dx,-dy,1.));
+ vec3 normal=normalize(vec3(-dx,-dy,1./(painterly?3.:1.)));
  // Original light (1.2,1.2,.5), converted from top-down storage to GL UV.
  vec3 lightDir=normalize(vec3(1.1*aspect,-.1,.5)-vec3(vUv.x*aspect,vUv.y,0));
  vec3 halfDir=normalize(lightDir+vec3(0,0,1));
- float diffuse=.5+max(dot(normal,lightDir),0.)*.8;
- float specular=pow(max(dot(normal,halfDir),0.),24.)*.12;
+ float diffuse=painterly?.94+max(dot(normal,lightDir),0.)*.09:.5+max(dot(normal,lightDir),0.)*.8;
+ float specular=painterly?0.:pow(max(dot(normal,halfDir),0.),24.)*.12;
  vec3 linearPaint=pow(max(paint.rgb,vec3(0)),vec3(2.2));
  gl_FragColor=vec4(pow(max(linearPaint*diffuse+specular,vec3(0)),vec3(1./2.2)),1.);
 }`;

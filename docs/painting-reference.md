@@ -42,3 +42,18 @@ Production enables `fastSettle` in addition to stable brush placement. It execut
 `test/painting-performance.html` provides a real WebGL comparison. It warms shader programs, waits for both textures, renders identical frozen geometry with each schedule, and hashes the final RGBA pixels. Four alternating runs help avoid favoring a warmed second path. It excludes network loading and initial shader compilation, and is excluded from production builds.
 
 Local Chrome measurements on the redesigned scenes were 2,022–2,103 ms versus 193–217 ms for home and aquarium at 900×600 and home at 390×560. All four final-pixel hashes matched within each comparison. These are local computer measurements, including a phone-sized canvas, not real-phone hardware measurements or a universal startup-time guarantee. The fixture can be rerun against the current layouts.
+
+
+## Painted lighting and production brush treatment (December 3, 2026)
+
+Production now opts into `painterly`, an intentional art-direction departure from the reference preset. The controlled lemon/reference fixture keeps it disabled.
+
+- Scene materials group illumination into broad warm light and cool shadow colors, with feathered transitions and restrained object-anchored pigment variation. Cast shadows still ground the objects, but light no longer washes their colors toward white.
+- The first coat uses a lightly blurred, colored source rather than exposed white paper. Brush gaps therefore reveal underpainting. Production surface lighting is matte; additive white specular highlights are disabled. Paper tooth and relief remain at reduced strength.
+- Marks have broader coverage, less fragmented dry edges, and pigment loading variation along their bristles. Hue scatter is reduced. The ordered 48-pass process, selective refresh, and Mixbox mixing remain.
+- Important open structural paths are painted as width-controlled ribbons. Their original position buffers remain the animation source, and ribbons update only when those buffers change. Book details and atmospheric lines stay light. Thin rods/tubes gain cross-section without shifting their anchors.
+- Small organic forms gain slight deterministic irregularity. Architectural shells retain exact joins. Aquarium kelp now has filled, animated leaf blades in addition to its original paths.
+
+Validation includes all 37 desktop and portrait compositions, stationary/moving/paused browser checks, animated ribbon and geometry regression tests, and the GPU performance fixture. That fixture also renders a deliberately empty brush layer: production must show a blue first coat at every pixel while the reference path retains white paper. Its speed comparison uses the production brush treatment on both schedules, so identical hashes test scheduling equivalence, not equivalence to the previous visual style.
+
+With the new production treatment, the same local GPU comparison measured 203–208 ms for the fast schedule versus 2,024–2,188 ms for the original schedule, with identical final pixels in each pair. The empty-brush probe produced blue underpaint `[51, 87, 112]` instead of reference paper `[249, 249, 249]`. These exclude loading and shader compilation and are not physical-phone measurements.

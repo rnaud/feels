@@ -155,7 +155,7 @@ test('berlin can be drawn in neon: same model and events, its own repeatable clo
  const berlin=createReferenceScenes({root,animations}).berlin,neon=berlin.styles.neon;
  const ink=berlin.make(),world=neon.make();
  const update=t=>{animations[neon.animation].forEach(fn=>fn(t));world.updateMatrixWorld(true);};
- const meshes=w=>{let n=0;w.traverse(o=>{if(o.isMesh||o.isLine)n++;});return n;};
+ const meshes=w=>{let n=0;w.traverse(o=>{if((o.isMesh||o.isLine)&&!o.userData.paintStrokeDerived)n++;});return n;};
  assert(meshes(world)>meshes(ink));
  assert.deepEqual(world.userData.events,ink.userData.events);
  const inkMaterials=new Set();ink.traverse(o=>o.material&&inkMaterials.add(o.material));

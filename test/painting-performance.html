@@ -4,6 +4,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { createReferenceScenes } from '../src/reference-scenes.js';
+import { paintingShader } from '../src/painting-shaders.js';
 import { createPaintingPipeline } from '../src/painting-pipeline.js';
 const params=new URLSearchParams(location.search),width=Number(params.get('width')||900),height=Number(params.get('height')||600);
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -16,9 +17,32 @@ const camera=new THREE.PerspectiveCamera(view.fov,width/height,.04,120);camera.p
 camera.lookAt(camera.position.clone().add(new THREE.Vector3(Math.sin(view.yaw)*Math.cos(view.pitch),Math.sin(view.pitch),-Math.cos(view.yaw)*Math.cos(view.pitch))));
 const nextFrame=()=>new Promise(requestAnimationFrame),pipelines=[];
 async function make(fastSettle){
- const p=createPaintingPipeline(renderer,{stableBrushes:true,fastSettle});p.setSize(width,height);pipelines.push(p);
+ const p=createPaintingPipeline(renderer,{stableBrushes:true,painterly:true,fastSettle});p.setSize(width,height);pipelines.push(p);
  while(!p.ready)await nextFrame();return p;
 }
+// No brush coverage at all: the production first coat must still be colored.
+// The reference path must retain its original white-paper behavior.
+function checkFirstCoat(){
+ const texture=(bytes,w=1,h=1)=>{const t=new THREE.DataTexture(new Uint8Array(bytes),w,h);t.needsUpdate=true;return t;};
+ const paper=texture([255,255,255,255]),source=texture([8,26,46,255]),empty=texture(new Array(20).fill(0),1,5);
+ const target=new THREE.WebGLRenderTarget(8,8),scene=new THREE.Scene(),camera=new THREE.Camera();
+ const material=new THREE.ShaderMaterial({vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:paintingShader,depthTest:false,depthWrite:false,
+  uniforms:Object.fromEntries(Object.entries({strokes:empty,refreshTiles:empty,history:empty,paper,lut:paper,source,resolution:new THREE.Vector2(8,8),strokeGrid:new THREE.Vector2(1,1),hasHistory:false,frameEnabled:false,painterly:true,frameHalfSize:new THREE.Vector2(.5,.5),padding:1}).map(([k,value])=>[k,{value}]))});
+ const geometry=new THREE.PlaneGeometry(2,2);scene.add(new THREE.Mesh(geometry,material));
+ const results=[];
+ for(const painterly of [false,true]){
+  material.uniforms.painterly.value=painterly;renderer.setRenderTarget(target);renderer.render(scene,camera);
+  const pixels=new Uint8Array(8*8*4);renderer.readRenderTargetPixels(target,0,0,8,8,pixels);
+  const rgb=Array.from(pixels.slice(0,3));results.push(rgb);
+  for(let i=0;i<pixels.length;i+=4){
+   if(painterly&&!(pixels[i]<pixels[i+1]&&pixels[i+1]<pixels[i+2]&&pixels[i+2]<180))throw Error('Uncovered first coat is not the source blue');
+   if(!painterly&&pixels[i]<240)throw Error('Reference paper changed');
+  }
+ }
+ renderer.setRenderTarget(null);target.dispose();geometry.dispose();material.dispose();for(const t of [paper,source,empty])t.dispose();
+ return {reference:results[0],painted:results[1],passed:true};
+}
+const firstCoat=checkFirstCoat();
 // Keep shader programs warm for both paths; exclude network and compilation.
 const warm=await make(true);while(!warm.settled){await nextFrame();warm.render(scene,camera,performance.now(),{moving:false});}
 const results=[];
@@ -31,7 +55,7 @@ for(const fast of [false,true,false,true]){
  results.push({fast,width,height,milliseconds:Math.round(milliseconds),displayedFrames,hash});
  document.querySelector('#results').textContent=JSON.stringify(results,null,2);
 }
-window.paintingBenchmark={scene:key,results,identical:results.every(r=>r.hash===results[0].hash)};
+window.paintingBenchmark={scene:key,firstCoat,results,identical:results.every(r=>r.hash===results[0].hash)};
 document.querySelector('#results').textContent=JSON.stringify(window.paintingBenchmark,null,2);
 for(const p of pipelines)p.dispose();
 </script></body></html>

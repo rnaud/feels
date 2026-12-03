@@ -1,11 +1,13 @@
 import * as THREE from 'three';
 
-// Matte pigment with real cast shadows. The brush pass describes the paint;
-// the lights describe the subject, so large masses remain clear at a distance.
+// Broad painted light/shadow families. Cast shadows still locate the objects,
+// but their values and temperatures are authored rather than photographically shaded.
 export function paintMaterial(color, shadow = 0x253c69, highlight = 0xffe6a0, pattern = 0) {
   const material = new THREE.MeshLambertMaterial({ color });
   material.userData.painted = true;
   material.onBeforeCompile = shader => {
+    shader.uniforms.paintShadow = { value: new THREE.Color(shadow) };
+    shader.uniforms.paintLight = { value: new THREE.Color(highlight) };
     shader.uniforms.paintSecondary = { value: new THREE.Color(highlight) };
     shader.uniforms.paintPattern = { value: pattern };
     shader.vertexShader = 'varying vec3 paintPosition; varying vec3 paintWorld;\n' + shader.vertexShader;
@@ -14,7 +16,7 @@ export function paintMaterial(color, shadow = 0x253c69, highlight = 0xffe6a0, pa
       paintWorld = (modelMatrix * vec4(position,1.)).xyz;`);
     shader.fragmentShader = `
       varying vec3 paintPosition; varying vec3 paintWorld;
-      uniform vec3 paintSecondary; uniform float paintPattern;
+      uniform vec3 paintSecondary, paintShadow, paintLight; uniform float paintPattern;
       float pigmentHash(vec3 p) { return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
       float pigmentNoise(vec3 p) {
         vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
@@ -23,8 +25,9 @@ export function paintMaterial(color, shadow = 0x253c69, highlight = 0xffe6a0, pa
       }
     ` + shader.fragmentShader;
     shader.fragmentShader = shader.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
-      float pigmentPatch = pigmentNoise(paintPosition * 3.1);
-      diffuseColor.rgb *= .90 + pigmentPatch*.20;
+      float pigmentPatch = pigmentNoise(paintPosition * vec3(1.8,2.5,1.8));
+      float brokenColor = smoothstep(.33,.67,pigmentPatch);
+      diffuseColor.rgb = mix(diffuseColor.rgb*.96, diffuseColor.rgb*1.025, brokenColor);
       float patternMask=0.;
       if(paintPattern>.5 && paintPattern<1.5){
         vec2 cell=floor(paintWorld.xz*1.25);
@@ -39,7 +42,17 @@ export function paintMaterial(color, shadow = 0x253c69, highlight = 0xffe6a0, pa
         patternMask=smoothstep(.55,.9,streak)*.25;
       }
       diffuseColor.rgb=mix(diffuseColor.rgb,paintSecondary,patternMask);`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+      // Quantize illumination into connected cool shadow and warm light masses.
+      // Feather their boundary with object-anchored pigment, not screen noise.
+      float sourceValue=max(dot(diffuseColor.rgb,vec3(.2126,.7152,.0722)),.015);
+      float illumination=dot(reflectedLight.directDiffuse,vec3(.2126,.7152,.0722))/sourceValue;
+      float lit=smoothstep(.16,.48,illumination+(pigmentPatch-.5)*.16);
+      vec3 shade=mix(diffuseColor.rgb*.62,paintShadow*.85,.26);
+      vec3 light=mix(diffuseColor.rgb,paintLight,.075);
+      outgoingLight=mix(shade,light,lit)+totalEmissiveRadiance;
+      #include <opaque_fragment>`);
   };
-  material.customProgramCacheKey = () => 'feels-pigment-v2';
+  material.customProgramCacheKey = () => 'feels-pigment-v3';
   return material;
 }

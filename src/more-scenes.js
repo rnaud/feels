@@ -241,11 +241,18 @@ export function createMoreScenes(h){
   const kelps=[];
   for(const [x,z,h]of [[-2.15,-2.9,2.1],[-1.85,-3.2,2.4],[1.85,-3.1,2.2],[2.15,-3.5,1.9],[1.52,-4.0,2.3]]){
    const pts=[];for(let i=0;i<=12;i++)pts.push([x,.30+i/12*h,z]);
-   const stem=line(g,pts,true);kelps.push({p:stem.geometry.attributes.position,x,z,h,phase:x*1.7+z});
+   const stem=line(g,pts,true);
+   const blade=mesh(g,new THREE.PlaneGeometry(.28,h,2,20),0,0,0,paper,false);blade.userData.paintRole='foliage';blade.frustumCulled=false;
+   blade.material=paper.clone();blade.material.side=THREE.DoubleSide;
+   kelps.push({p:stem.geometry.attributes.position,blade:blade.geometry.attributes.position,x,z,h,phase:x*1.7+z});
   }
-  animations[key].push(t=>kelps.forEach(({p,x,z,h,phase})=>{
+  animations[key].push(t=>kelps.forEach(({p,blade,x,z,h,phase})=>{
    for(let i=0;i<p.count;i++){const u=i/(p.count-1);p.setXYZ(i,x+Math.sin(t*.75+u*4.5+phase)*.16*u,0.30+u*h,z+Math.cos(t*.55+u*3.2+phase)*.07*u);}
    p.needsUpdate=true;
+   for(let i=0;i<blade.count;i++){
+    const u=1-Math.floor(i/3)/20,side=i%3-1,width=.12*Math.pow(Math.sin(u*Math.PI),.65)+.012;
+    blade.setXYZ(i,x+Math.sin(t*.75+u*4.5+phase)*.16*u+side*width,.30+u*h,z+Math.cos(t*.55+u*3.2+phase)*.07*u);
+   }blade.needsUpdate=true;
   }));
   // Five translucent pulsing jellyfish.
   const jellies=[];

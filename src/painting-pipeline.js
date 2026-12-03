@@ -13,7 +13,7 @@ const oilRules=[
  [[.15,.09,0,.48],[.4,1,.08,1],[1,.85,1,.85],[.1,1,.05,38],[.3,.2,.8,.85],[.9,0,0,0],[0,1,0,1],[.01,0,.65,0]],
 ].flat().map(v=>new THREE.Vector4(...v));
 
-export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolution=1400,stableBrushes=false,fastSettle=false}={}){
+export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolution=1400,stableBrushes=false,fastSettle=false,painterly=false}={}){
  const resolution=new THREE.Vector2(1,1),tileSize=new THREE.Vector2(1,1),strokeGrid=new THREE.Vector2(1,1);
  const target=(extra={})=>new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false,...extra});
  const beauty=target({depthBuffer:true,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType)});
@@ -36,7 +36,7 @@ export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolutio
  const poolPass=pass(poolShader,{state:uniform(states[1].texture),resolution:uniform(resolution)});
  const expandPass=pass(expandShader,{tiles:uniform(tiles.texture),tileSize:uniform(tileSize),radius:uniform(1)});
  const strokePass=pass(strokesShader,{source:uniform(beauty.texture),tensor:uniform(tensor.texture),refreshTiles:uniform(expanded.texture),resolution:uniform(resolution),strokeGrid:uniform(strokeGrid),rules:uniform(oilRules),padding:uniform(3),time:uniform(0),hasHistory:uniform(false)});
- const paintPass=pass(paintingShader,{strokes:uniform(strokes.texture),refreshTiles:uniform(expanded.texture),history:uniform(paintings[0].texture),paper:uniform(paper),lut:uniform(lut),resolution:uniform(resolution),strokeGrid:uniform(strokeGrid),hasHistory:uniform(false),padding:uniform(3)});
+ const paintPass=pass(paintingShader,{source:uniform(beauty.texture),strokes:uniform(strokes.texture),refreshTiles:uniform(expanded.texture),history:uniform(paintings[0].texture),paper:uniform(paper),lut:uniform(lut),resolution:uniform(resolution),strokeGrid:uniform(strokeGrid),hasHistory:uniform(false),padding:uniform(3)});
  const lightPass=pass(lightShader,{painting:uniform(paintings[0].texture),paper:uniform(paper),resolution:uniform(resolution)});
  if(typeof window!=='undefined'){
   const loader=new THREE.TextureLoader(),base=import.meta.env?.BASE_URL??'/';
@@ -53,7 +53,7 @@ export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolutio
   });
  }
  const frameHalfSize=new THREE.Vector2(.5,.5);
- for(const p of [strokePass,paintPass,lightPass]){p.uniforms.frameEnabled=uniform(frameEnabled);p.uniforms.frameHalfSize=uniform(frameHalfSize);}
+ for(const p of [strokePass,paintPass,lightPass]){p.uniforms.frameEnabled=uniform(frameEnabled);p.uniforms.painterly=uniform(painterly);p.uniforms.frameHalfSize=uniform(frameHalfSize);}
  const draw=(p,rt)=>{renderer.setRenderTarget(rt);renderer.render(p.scene,camera);};
  return {
   reset,
@@ -74,7 +74,7 @@ export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolutio
    const aspect=w/h,maxSize=1.35,maxLength=1.4,minThinness=.95,variation=.6;
    const hx=(.018*aspect+.01)*maxLength/(2*aspect)*maxSize*(1+1.4*variation);
    const hy=.02/(2.8*minThinness)*maxSize*(1+.7*variation);
-   const footprint=Math.hypot(hx,hy)*1.6;
+   const footprint=Math.hypot(hx,hy)*1.6*(painterly?1.25:1);
    const padding=Math.ceil(footprint*22)+2;
    strokeGrid.set(Math.ceil(aspect*22)+2*padding,22+2*padding);
    strokes.setSize(strokeGrid.x,strokeGrid.y*5);
