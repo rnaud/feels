@@ -7,8 +7,10 @@ import { createWorldScenes } from './world-scenes.js';
 import { createMoreScenes } from './more-scenes.js';
 import { createBerlinScene } from './berlin-scene.js';
 import { nightBackground } from './night-style.js';
+import { applyPainting, paintRole } from './painting-style.js';
+import { paintingViews } from './art-direction.js';
 
-// Actual volumes and surface-attached ink. The Midjourney drawings are only
+// Actual volumes, recolored as pigment by applyPainting. The early drawings are only
 // references: no image planes, cutouts or projected artwork enter these worlds.
 export function createReferenceScenes({root,animations}) {
   const ink=new THREE.MeshBasicMaterial({color:INK_HEX});
@@ -138,7 +140,7 @@ export function createReferenceScenes({root,animations}) {
     shape.moveTo(l+r,b);shape.lineTo(rr-r,b);shape.quadraticCurveTo(rr,b,rr,b+r);shape.lineTo(rr,t-r);shape.quadraticCurveTo(rr,t,rr-r,t);shape.lineTo(l+r,t);shape.quadraticCurveTo(l,t,l,t-r);shape.lineTo(l,b+r);shape.quadraticCurveTo(l,b,l+r,b);
     const pts=shape.getPoints(10).map(v=>[v.x,v.y,z]);return line(p,pts,heavy);
   }
-  function hatch(p,segments,faint=false){const positions=[];for(const [a,b] of segments){const mid=V(a).lerp(V(b),.5);mid.x+=(rnd()-.5)*.007;mid.y+=(rnd()-.5)*.005;positions.push(...a,...mid.toArray(),...mid.toArray(),...b);}const m=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(positions,3)),faint?lineFaint:lineInk);p.add(m);return m;}
+  function hatch(p,segments,faint=false){const positions=[];for(const [a,b] of segments){const mid=V(a).lerp(V(b),.5);mid.x+=(rnd()-.5)*.007;mid.y+=(rnd()-.5)*.005;positions.push(...a,...mid.toArray(),...mid.toArray(),...b);}const m=new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(positions,3)),faint?lineFaint:lineInk);m.userData.paintHatch=true;p.add(m);return m;}
   // Sempé cast shadow: soft pale watercolor puddle + rhythmic parallel diagonal pen strokes.
   function shadow(p,x,y,z,rx,rz,count=50){
     const g=group(p,x,y,z);
@@ -178,6 +180,7 @@ export function createReferenceScenes({root,animations}) {
     return hatch(p,seg,true);
   }
   function window(p,x,y,z,w,h,{cross=false,rounded=.025}={}){
+    for(const dx of [-1,1])box(p,.075,h,.11,x+dx*w/2,y,z+.025,shaded);for(const dy of [-1,1])box(p,w,.075,.11,x,y+dy*h/2,z+.025,shaded);
     rect(p,x,y,z,w,h,rounded,true);rect(p,x,y,z+.018,w-.10,h-.10,Math.max(.02,rounded-.05));rect(p,x,y,z+.032,w-.21,h-.21,Math.max(.015,rounded-.10),true);
     // Geometry outside the opening is hidden by the white wall around it.
     for(const [ww,hh,xx,yy]of [[20,15,x-w/2-10,y],[20,15,x+w/2+10,y],[w,15,x,y+h/2+7.5],[w,15,x,y-h/2-7.5]])mesh(p,new THREE.PlaneGeometry(ww,hh),xx,yy,z-.012,plain,false);
@@ -187,8 +190,8 @@ export function createReferenceScenes({root,animations}) {
     return sill;
   }
   function rain(p,key,x,y,z,w,h,count=20,snow=false){const drops=[];for(let i=0;i<count;i++){const u=rnd(),v=rnd(),g=group(p,x+(u-.5)*w,y+(v-.5)*h,z);if(snow){const pts=[];for(let a=0;a<=6;a++)pts.push([Math.cos(a/6*6.28)*.012,Math.sin(a/6*6.28)*.012,0]);line(g,pts);}else line(g,[[0,.022,0],[-.008,0,.001],[-.022,-.025,0]]);drops.push({g,u,v});}animations[key].push(t=>drops.forEach(({g,u,v})=>{g.position.y=y+(((v-t*(snow?.012:.038))%1+1)%1-.5)*h;g.position.x=x+(u-.5)*w+(snow?Math.sin(t*.5+v*8)*.015:0);}));}
-  function saucer(p,x,y,z,r=.34){const profile=[[0,.012],[r*.35,.012],[r*.60,.018],[r*.85,.04],[r,.055],[r*.99,.042],[r*.82,.018],[r*.36,0]].map(a=>new THREE.Vector2(...a));const m=mesh(p,new THREE.LatheGeometry(profile.reverse(),64),x,y,z);ellipse(p,r,r,x,y+.05,z,true);shadow(p,x-.10,y-.003,z+.04,r*1.2,r*.75,65);return m;}
-  function cup(p,x,y,z,key,scale=1,tall=false){const g=group(p,x,y,z);g.scale.setScalar(scale);const h=tall?.32:.255,r=tall?.13:.205;
+  function saucer(p,x,y,z,r=.34){const profile=[[0,.012],[r*.35,.012],[r*.60,.018],[r*.85,.04],[r,.055],[r*.99,.042],[r*.82,.018],[r*.36,0]].map(a=>new THREE.Vector2(...a));const m=mesh(p,new THREE.LatheGeometry(profile.reverse(),64),x,y,z);ellipse(p,r,r,x,y+.05,z,true);shadow(p,x-.10,y-.003,z+.04,r*1.2,r*.75,65);paintRole(m,"porcelain");return m;}
+  function cup(p,x,y,z,key,scale=1,tall=false){const g=group(p,x,y,z);paintRole(g,"porcelain");g.scale.setScalar(scale);const h=tall?.32:.255,r=tall?.13:.205;
     const profile=new THREE.CubicBezierCurve(new THREE.Vector2(r*.66,0),new THREE.Vector2(r*.84,.02),new THREE.Vector2(r*.98,h*.48),new THREE.Vector2(r,h)).getPoints(22);
     profile.push(new THREE.Vector2(r*.94,h),new THREE.Vector2(r*.93,h-.065));
     mesh(g,new THREE.LatheGeometry(profile,60),0,.015,0);
@@ -201,19 +204,19 @@ export function createReferenceScenes({root,animations}) {
     animations[key].push(t=>wisps.forEach((positions,strand)=>{for(let i=0;i<positions.count;i++){const u=i/(positions.count-1);positions.setXYZ(i,strand*.06-.03+Math.sin(u*9-t*1.5+strand)*.04*u,.30*u,Math.cos(u*7-t*1.1+strand)*.035*u);}positions.needsUpdate=true;}));return g;
   }
   function coffee(p,x,y,z,key,scale=1){const g=group(p,x,y,z);g.scale.setScalar(scale);saucer(g,0,0,0);cup(g,0,.025,0,key);return g;}
-  function book(p,x,y,z,w=.53,d=.38,angle=0){const g=group(p,x,y,z);g.rotation.y=angle;box(g,w,.065,d,0,0,0,shaded,.008);box(g,w+.02,.012,d+.02,0,.04,0);box(g,w+.02,.012,d+.02,0,-.04,0);for(let i=0;i<4;i++)line(g,[[-w*.46,-.025+i*.014,d*.505],[0,-.025+i*.014,d*.505],[w*.46,-.026+i*.014,d*.505]]);return g;}
-  function bistroTable(p,x,z,r=.9,h=.82){const g=group(p,x,0,z);cyl(g,r,r,.035,0,h,0);ellipse(g,r,r,0,h+.018,0,true);cyl(g,.045,.065,h-.06,0,h/2,0,shaded);for(let i=0;i<3;i++){const a=i*2.094;line(g,[[0,.24,0],[Math.sin(a)*.13,.12,Math.cos(a)*.13],[Math.sin(a)*.44,.04,Math.cos(a)*.44]],true);rod(g,[0,.24,0],[Math.sin(a)*.43,.04,Math.cos(a)*.43],.018,shaded);}shadow(g,-.10,.012,.06,r*.7,r*.42,55);return g;}
-  function bentChair(p,x,z,angle=0,home=false){const g=group(p,x,0,z);g.rotation.y=angle;cyl(g,.27,.28,.04,0,.48,0,shaded);ellipse(g,.28,.28,0,.50,0,true);
+  function book(p,x,y,z,w=.53,d=.38,angle=0){const g=group(p,x,y,z);paintRole(g,"accent");g.rotation.y=angle;box(g,w,.065,d,0,0,0,shaded,.008);box(g,w+.02,.012,d+.02,0,.04,0);box(g,w+.02,.012,d+.02,0,-.04,0);for(let i=0;i<4;i++)line(g,[[-w*.46,-.025+i*.014,d*.505],[0,-.025+i*.014,d*.505],[w*.46,-.026+i*.014,d*.505]]);return g;}
+  function bistroTable(p,x,z,r=.9,h=.82){const g=group(p,x,0,z);paintRole(g,"wood");cyl(g,r,r,.035,0,h,0);ellipse(g,r,r,0,h+.018,0,true);cyl(g,.045,.065,h-.06,0,h/2,0,shaded);for(let i=0;i<3;i++){const a=i*2.094;line(g,[[0,.24,0],[Math.sin(a)*.13,.12,Math.cos(a)*.13],[Math.sin(a)*.44,.04,Math.cos(a)*.44]],true);rod(g,[0,.24,0],[Math.sin(a)*.43,.04,Math.cos(a)*.43],.018,shaded);}shadow(g,-.10,.012,.06,r*.7,r*.42,55);return g;}
+  function bentChair(p,x,z,angle=0,home=false){const g=group(p,x,0,z);paintRole(g,"wood");g.rotation.y=angle;cyl(g,.27,.28,.04,0,.48,0,shaded);ellipse(g,.28,.28,0,.50,0,true);
     for(const xx of [-.22,.22])for(const zz of [-.20,.20])rod(g,[xx,.49,zz],[xx*1.3,.02,zz*1.3],.013,shaded);
     const path=new THREE.CatmullRomCurve3([[-.27,.48,-.20],[-.29,1.03,-.23],[-.20,1.20,-.24],[.20,1.20,-.24],[.29,1.03,-.23],[.27,.48,-.20]].map(V));mesh(g,new THREE.TubeGeometry(path,70,.023,10,false),0,0,0,shaded);
     if(home){for(const xx of [-.14,.14])rod(g,[xx,.50,-.23],[xx,1.17,-.23],.008,shaded);for(const yy of [.66,.84,1.01])line(g,[[-.27,yy,-.225],[0,yy+.006,-.225],[.27,yy,-.225]]);for(const xx of [-.28,.28])ball(g,.038,.045,.038,xx,1.22,-.23,shaded);}
     else{const inner=new THREE.CatmullRomCurve3([[-.19,.50,-.23],[-.19,.96,-.25],[0,1.10,-.25],[.19,.96,-.25],[.19,.50,-.23]].map(V));mesh(g,new THREE.TubeGeometry(inner,48,.013,8,false),0,0,0,shaded);}
     return g;
   }
-  function upholstered(p,x,z,angle=0){const g=group(p,x,0,z);g.rotation.y=angle;box(g,1.0,.25,.91,0,.46,0,shaded,.12);const back=box(g,1.04,1.05,.23,0,.94,-.37,shaded,.17);back.rotation.x=-.08;for(const xx of [-.49,.49]){box(g,.21,.42,.88,xx,.67,.0,shaded,.10);line(g,[[xx,.89,-.29],[xx,.91,.05],[xx,.85,.34]],true);}rect(g,0,1.02,-.23,.77,.75,.18);line(g,[[-.39,.61,.31],[0,.59,.36],[.39,.61,.31]],true);for(const xx of [-.37,.37])for(const zz of [-.30,.30])rod(g,[xx,.37,zz],[xx*1.12,.02,zz*1.12],.033,shaded);shadow(g,0,.01,.08,.6,.43,75);return g;}
+  function upholstered(p,x,z,angle=0){const g=group(p,x,0,z);paintRole(g,"accent");g.rotation.y=angle;box(g,1.0,.25,.91,0,.46,0,shaded,.12);const back=box(g,1.04,1.05,.23,0,.94,-.37,shaded,.17);back.rotation.x=-.08;for(const xx of [-.49,.49]){box(g,.21,.42,.88,xx,.67,.0,shaded,.10);line(g,[[xx,.89,-.29],[xx,.91,.05],[xx,.85,.34]],true);}rect(g,0,1.02,-.23,.77,.75,.18);line(g,[[-.39,.61,.31],[0,.59,.36],[.39,.61,.31]],true);for(const xx of [-.37,.37])for(const zz of [-.30,.30])rod(g,[xx,.37,zz],[xx*1.12,.02,zz*1.12],.033,shaded);shadow(g,0,.01,.08,.6,.43,75);return g;}
   function readingLamp(p,x,y,z,s=1){const g=group(p,x,y,z);g.scale.setScalar(s);cyl(g,.12,.15,.025,0,.012,0,ink);const path=new THREE.CatmullRomCurve3([[0,0,0],[-.03,.32,0],[-.16,.64,0],[-.28,.78,0],[-.40,.78,0],[-.47,.68,0]].map(V));mesh(g,new THREE.TubeGeometry(path,40,.010,8,false),0,0,0,ink,false);const profile=new THREE.CubicBezierCurve(new THREE.Vector2(.14,0),new THREE.Vector2(.13,.07),new THREE.Vector2(.07,.12),new THREE.Vector2(.025,.12)).getPoints(15);mesh(g,new THREE.LatheGeometry(profile,36),-.47,.55,0,dark);return g;}
-  function tree(p,x,y,z,s=1,leaves=true){const g=group(p,x,y,z);g.scale.setScalar(s);
-    const trunk=new THREE.CatmullRomCurve3([[0,0,0],[.035,.7,.01],[-.035,1.45,0],[.07,2.15,.02]].map(V));mesh(g,new THREE.TubeGeometry(trunk,32,.038,9,false),0,0,0,shaded);line(g,[[-.035,0,.04],[-.01,.8,.05],[-.06,1.4,.04],[.025,2.12,.05]],true);
+  function tree(p,x,y,z,s=1,leaves=true){const g=group(p,x,y,z);paintRole(g,"foliage");g.scale.setScalar(s);
+    const trunk=new THREE.CatmullRomCurve3([[0,0,0],[.035,.7,.01],[-.035,1.45,0],[.07,2.15,.02]].map(V));paintRole(mesh(g,new THREE.TubeGeometry(trunk,32,.038,9,false),0,0,0,shaded),"wood");line(g,[[-.035,0,.04],[-.01,.8,.05],[-.06,1.4,.04],[.025,2.12,.05]],true);
     const twigs=[];for(let i=0;i<12;i++){const a=i*2.399,r=.48+rnd()*.45,cx=Math.cos(a)*r,cy=2.2+Math.sin(a)*r*.62,cz=(rnd()-.5)*.55;line(g,[[0,1.1+i*.045,0],[cx*.45,1.8,cz*.4],[cx,cy,cz]],i<4);for(let j=0;j<3;j++){const tx=cx+(rnd()-.5)*.40,ty=cy+(rnd()-.3)*.35,tz=cz+(rnd()-.5)*.22;line(g,[[cx*.6,1.95,cz*.7],[cx,cy,cz],[tx,ty,tz]]);twigs.push([tx,ty,tz]);}}
     if(leaves){
       // Airy Sempé curly ink-tuft foliage grouped in sunlit & shaded puffs rather than geometric triangles.
@@ -222,6 +225,7 @@ export function createReferenceScenes({root,animations}) {
         const ca=c*2.399,cr=Math.sqrt((c+.5)/18)*.92;
         const ccx=Math.cos(ca)*cr*1.04,ccy=2.24+Math.sin(ca)*cr*.72,ccz=(rnd()-.5)*.48;
         const shadedPuff=ccx<.15||ccy<2.18;
+        const foliage=ball(g,.28+rnd()*.12,.23+rnd()*.1,.24,ccx,ccy,ccz,shadedPuff?shaded:paper);paintRole(foliage,"foliage");
         const tufts=shadedPuff?22:14;
         for(let i=0;i<tufts;i++){
           const a=rnd()*6.283,rad=rnd()*.28;
@@ -240,20 +244,20 @@ export function createReferenceScenes({root,animations}) {
     }
     return g;
   }
-  function fir(p,x,y,z,s=1){const g=group(p,x,y,z);g.scale.setScalar(s);rod(g,[0,0,0],[0,1.6,0],.018,shaded);const seg=[];for(let k=0;k<14;k++){const yy=.18+k*.095,width=(1.65-yy)*.27;for(let j=0;j<7;j++){const a=j/7*6.283;const xx=Math.cos(a)*width,zz=Math.sin(a)*width;seg.push([[0,yy+.15,0],[xx,yy-.025,zz]]);for(let n=1;n<5;n++){const u=n/5;seg.push([[xx*u,yy+.15-.175*u,zz*u],[xx*u*1.07,yy+.15-.175*u-.08,zz*u*1.1]]);}}}hatch(g,seg);return g;}
+  function fir(p,x,y,z,s=1){const g=group(p,x,y,z);paintRole(g,"foliage");g.scale.setScalar(s);rod(g,[0,0,0],[0,1.6,0],.018,shaded);for(let tier=0;tier<4;tier++){const crown=mesh(g,new THREE.ConeGeometry(.42-tier*.08,.68,9),0,.45+tier*.33,0,shaded);paintRole(crown,'foliage');}const seg=[];for(let k=0;k<14;k++){const yy=.18+k*.095,width=(1.65-yy)*.27;for(let j=0;j<7;j++){const a=j/7*6.283;const xx=Math.cos(a)*width,zz=Math.sin(a)*width;seg.push([[0,yy+.15,0],[xx,yy-.025,zz]]);for(let n=1;n<5;n++){const u=n/5;seg.push([[xx*u,yy+.15-.175*u,zz*u],[xx*u*1.07,yy+.15-.175*u-.08,zz*u*1.1]]);}}}hatch(g,seg);return g;}
   function person(p,x,y,z,s=1,coat=false,seated=false){
     const g=group(p,x,y,z);g.scale.setScalar(s);
-    const upper=group(g,0,.70,0),head=group(upper,0,.45,0),arms=group(upper);g.userData={upper,head,arms};
+    const upper=group(g,0,.70,0),head=group(upper,0,.45,0),arms=group(upper);g.userData={upper,head,arms};paintRole(g,"accent");paintRole(head,"skin");
     ball(head,.065,.09,.055,0,0,0);ball(head,.035,.018,.025,.06,0,.015);ball(head,.075,.024,.06,0,.09,0,shaded);
     const torso=box(upper,.18,.37,.12,-.01,.18,0,coat?dark:paper,.05);torso.rotation.z=.06;
     line(arms,[[-.08,.31,.03],[-.16,.13,.04],[-.03,.10,.1]],true);
     for(const side of [-1,1]){const a=[side*.04,.70,0],b=[side*.075,seated?.50:.39,seated?.15:0],c=[side*.11,seated?.12:.03,seated?.18:.035];rod(g,a,b,.020,coat?shaded:paper);rod(g,b,c,.017,shaded);ball(g,.065,.025,.045,c[0]+.025,c[1],c[2],ink);}return g;
   }
-  function pastry(p,x,y,z,s=1){const g=group(p,x,y,z);g.scale.setScalar(s);const pts=[[-.19,0,.09],[-.14,.035,-.035],[0,.07,-.09],[.14,.035,-.035],[.19,0,.09]];const path=new THREE.CatmullRomCurve3(pts.map(V));const geo=new THREE.TubeGeometry(path,60,.065,12,false),a=geo.attributes.position;
+  function pastry(p,x,y,z,s=1){const g=group(p,x,y,z);paintRole(g,"ochre");g.scale.setScalar(s);const pts=[[-.19,0,.09],[-.14,.035,-.035],[0,.07,-.09],[.14,.035,-.035],[.19,0,.09]];const path=new THREE.CatmullRomCurve3(pts.map(V));const geo=new THREE.TubeGeometry(path,60,.065,12,false),a=geo.attributes.position;
     for(let i=0;i<a.count;i++){const u=Math.floor(i/13)/60,c=path.getPointAt(u),k=.2+.8*Math.sin(Math.PI*u);a.setXYZ(i,c.x+(a.getX(i)-c.x)*k,c.y+(a.getY(i)-c.y)*k,c.z+(a.getZ(i)-c.z)*k);}mesh(g,geo);
     for(let i=1;i<9;i++){const u=i/10,c=path.getPointAt(u),t=path.getTangentAt(u),side=new THREE.Vector3(-t.z,0,t.x),r=.065*(.2+.8*Math.sin(Math.PI*u));const fold=[];for(let j=0;j<12;j++){const q=j/11*Math.PI;fold.push(c.clone().addScaledVector(side,Math.cos(q)*r*1.015).add(new THREE.Vector3(0,Math.sin(q)*r*1.015,0)).toArray());}line(g,fold,i%3===0);}shadow(g,0,-.04,0,.23,.12,50);return g;
   }
-  function cat(p,x,y,z,key){const g=group(p,x,y,z);g.rotation.y=-.18;ball(g,.32,.13,.20,0,0,0,dark);const head=group(g);head.name="home-cat-head";ball(head,.145,.105,.12,.24,-.006,.10,dark);for(const xx of [.15,.33]){const shape=new THREE.Shape();shape.moveTo(-.055,0);shape.lineTo(0,.135);shape.lineTo(.055,0);shape.closePath();mesh(head,new THREE.ExtrudeGeometry(shape,{depth:.035,bevelEnabled:false}),xx,.055,.1,dark);}
+  function cat(p,x,y,z,key){const g=group(p,x,y,z);paintRole(g,"shadow");g.rotation.y=-.18;ball(g,.32,.13,.20,0,0,0,dark);const head=group(g);head.name="home-cat-head";ball(head,.145,.105,.12,.24,-.006,.10,dark);for(const xx of [.15,.33]){const shape=new THREE.Shape();shape.moveTo(-.055,0);shape.lineTo(0,.135);shape.lineTo(.055,0);shape.closePath();mesh(head,new THREE.ExtrudeGeometry(shape,{depth:.035,bevelEnabled:false}),xx,.055,.1,dark);}
     const tailPath=new THREE.CatmullRomCurve3([[-.24,0,.1],[-.36,-.04,.20],[-.43,-.1,.28],[-.54,-.11,.29]].map(V));const tailPivot=group(g,-.24,0,.1);const tailGeometry=new THREE.TubeGeometry(tailPath,35,.026,8,false);tailGeometry.translate(.24,0,-.1);mesh(tailPivot,tailGeometry,0,0,0,dark);animations[key].push(t=>tailPivot.rotation.y=Math.sin(t*.75)*.38);
     for(const xx of [.19,.29])line(head,[[xx-.025,.015,.218],[xx,.001,.225],[xx+.025,.013,.218]],true);
     for(let i=0;i<3;i++)for(const side of [-1,1])line(head,[[.25,-.025,.223],[.25+side*.13,-.025+i*.022,.25]]);
@@ -314,13 +318,17 @@ export function createReferenceScenes({root,animations}) {
     wallHatch(g,-1.65,2.3,-1.72,.055,1.9,35);wallHatch(g,1.55,2.4,-1.72,.055,1.9,30);
     for(let i=0;i<11;i++){const xx=-1.8+rnd()*3.6;line(g,[[xx,1.24-rnd()*.12,-1.56],[xx+.15+rnd()*.35,1.25-rnd()*.12,-1.55]]);}
     for(const [xx,yy,ww]of [[-1.3,2.9,.45],[.2,3.0,.4],[1.5,3.2,.4]]){rect(g,xx,yy,-4.7,ww,.73,.025);wallHatch(g,xx-ww*.36,yy,-4.69,ww*.10,.65,12);line(g,[[xx-ww*.65,yy-.41,-4.65],[xx+ww*.65,yy-.41,-4.65]]);}
+    for(const [bx,bh,bw]of [[-1.7,4.1,1.45],[0,4.55,1.6],[1.7,4.25,1.45]]){
+      box(g,bw,bh,.3,bx,bh/2,-5.5,shaded);
+      for(const wy of [1.8,2.8,3.8])for(const wx of [-.34,.34])box(g,.32,.56,.035,bx+wx,wy,-5.32,dark);
+    }
     rain(g,key,0,2.35,-2.03,3.12,1.76,28);const sleeper=cat(g,-.56,1.53,-1.62,key);occasion(g,key,'cat-wakes',(u,e)=>{sleeper.userData.head.position.y=e*.09;sleeper.userData.head.rotation.y=e*.55;},{start:10,duration:8,period:47,sound:'fabric',pan:-.2});
     const t=bistroTable(g,.08,.95,1.6);coffee(t,0,.85,.05,key,1.34);const c=bentChair(g,1.40,-.95,-.10,true);c.scale.setScalar(1.35);return g;}
   function cafeFacade(p,x,z){const f=group(p,x,0,z);f.rotation.y=-.10;box(f,5.7,6.8,.8,0,3.4,0,paper,.008);
     // Shopfront recess, glazing bars, pilasters and the sloped canvas canopy.
     box(f,5.25,1.65,.08,0,.91,.45,dark);for(let i=0;i<6;i++){const xx=-2.35+i*.94;box(f,.055,1.58,.12,xx,.91,.56,shaded);rect(f,xx+.40,.93,.53,.72,1.40,.015);}
     for(const xx of [-2.7,2.7]){box(f,.18,2.14,.28,xx,1.07,.52,shaded);box(f,.29,.12,.36,xx,2.12,.56);box(f,.29,.12,.36,xx,.08,.56);}
-    const awning=box(f,5.9,.045,1.65,0,2.26,1.05,shaded,.006);awning.rotation.x=.20;box(f,5.9,.24,.04,0,2.0,1.86,paper,.012);
+    const awning=box(f,5.9,.045,1.65,0,2.26,1.05,shaded,.006);awning.rotation.x=.20;awning.name="paris-awning";box(f,5.9,.24,.04,0,2.0,1.86,paper,.012);
     line(f,[[-2.95,1.89,1.89],[-1.4,1.90,1.9],[0,1.89,1.89],[1.5,1.9,1.9],[2.95,1.89,1.89]],true);
     for(let i=0;i<10;i++)segment(f,[-2.8+i*.6,2.40,.27],[-2.8+i*.6,2.08,1.82]);
     const lettering=document.createElement('canvas');lettering.width=1024;lettering.height=100;const ctx=lettering.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,1024,100);ctx.fillStyle='#171717';ctx.font='50px Georgia';ctx.textAlign='center';ctx.fillText('C A F É   D U   C O I N',512,69);const texture=new THREE.CanvasTexture(lettering);texture.colorSpace=THREE.SRGBColorSpace;const label=new THREE.Mesh(new THREE.PlaneGeometry(3.5,.24),new THREE.MeshBasicMaterial({map:texture}));label.position.set(0,2.015,1.887);f.add(label);
@@ -383,7 +391,7 @@ export function createReferenceScenes({root,animations}) {
     for(let i=0;i<29;i++){const y=.27+i*.068,width=y<1.72?.75:Math.sqrt(Math.max(0,.79*.79-(y-1.73)**2));if(width<.05)continue;for(const side of [-1,1]){const inner=y<1.05?.50:y<1.53?Math.sqrt(Math.max(0,.48*.48-(y-1.05)**2)):.03;if(width>inner)segment(f,[side*inner,y,.071],[side*width,y,.071]);}}
     const rim=[];for(let i=0;i<27;i++){const a=i/26*Math.PI;rim.push([Math.cos(a)*.76,1.72+Math.sin(a)*.76,.072]);}line(f,rim,true);
     for(let i=0;i<4;i++){const log=cyl(f,.055,.055,.55,(i-1.5)*.08,.31,.22,shaded);log.rotation.z=.9+i*.3;}
-    for(let i=0;i<3;i++){const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(-.18,.14,-.025,.32,.02,.51);sh.bezierCurveTo(.10,.31,.19,.12,0,0);const flame=mesh(f,new THREE.ExtrudeGeometry(sh,{depth:.04,bevelEnabled:false}),-.13+i*.13,.37,.19,plain,false);animations[key].push(t=>{flame.scale.y=.72+(i===1?.35:0)+Math.sin(t*2.2+i)*.20;flame.rotation.z=Math.sin(t*1.7+i)*.09;});}
+    for(let i=0;i<3;i++){const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(-.18,.14,-.025,.32,.02,.51);sh.bezierCurveTo(.10,.31,.19,.12,0,0);const flame=mesh(f,new THREE.ExtrudeGeometry(sh,{depth:.04,bevelEnabled:false}),-.13+i*.13,.37,.19,plain,false);paintRole(flame,'ochre');animations[key].push(t=>{flame.scale.y=.72+(i===1?.35:0)+Math.sin(t*2.2+i)*.20;flame.rotation.z=Math.sin(t*1.7+i)*.09;});}
     embers(g,key,f);upholstered(g,1.95,-.05,-.30);const t=bistroTable(g,-.82,.92,.60);coffee(t,0,.85,0,key,.85);shadow(g,.3,.015,-2.3,1.1,.36,95);return g;}
   function foldingChair(p,x,z,angle=0){const g=group(p,x,0,z);g.rotation.y=angle;for(const xx of [-.28,.28]){rod(g,[xx,.02,.35],[xx,1.25,-.30],.014,shaded);rod(g,[xx,.02,-.32],[xx,.55,.28],.014,shaded);ball(g,.025,.025,.025,xx,.47,.02,ink);}
     for(let i=0;i<4;i++)box(g,.60,.024,.12,0,.52,-.18+i*.14,shaded,.008);for(let i=0;i<3;i++)box(g,.60,.12,.022,0,.88+i*.15,-.23-i*.036,shaded,.008);shadow(g,-.05,.011,.02,.40,.35,75);
@@ -409,7 +417,7 @@ export function createReferenceScenes({root,animations}) {
     const boat=group(g,-5.2,1.10,-24);rod(boat,[0,0,0],[0,.95,0],.008);const sh=new THREE.Shape();sh.moveTo(-.34,.10);sh.lineTo(-.025,.92);sh.lineTo(-.025,.10);sh.closePath();mesh(boat,new THREE.ExtrudeGeometry(sh,{depth:.02,bevelEnabled:false}));line(boat,[[-.4,0,0],[0,-.08,0],[.35,0,0]],true);animations[key].push(t=>{boat.rotation.z=Math.sin(t*.85)*.14;boat.rotation.y=Math.sin(t*.38)*.18;boat.position.y=1.10+Math.sin(t*.85)*.04;boat.position.x=((-5.2+30+t*.10)%60)-30;});
     occasion(g,key,'sail-catches-wind',(u,e)=>{boat.rotation.z+=e*.16;boat.rotation.y+=e*.35;},{start:14,duration:7,period:39,sound:'wave',pan:-.3});
     box(g,10,.15,.16,0,.09,-2.50,shaded);for(let i=0;i<10;i++){const zz=-2.5+i*.48;rod(g,[2.35,.15,zz],[2.35,1.15,zz],.023,shaded);}box(g,.09,.055,4.65,2.35,1.17,-.26,shaded);box(g,.16,.15,4.7,2.35,.10,-.26,shaded);
-    const t=bistroTable(g,.1,.15,.61);coffee(t,0,.85,-.05,key,.78);const chair=foldingChair(g,1.27,-.06,-.25);flutterInk(chair.userData.cloth,key,{top:1.22,length:.69,amplitude:.13,speed:.9});
+    const t=bistroTable(g,.1,.15,.61);coffee(t,0,.85,-.05,key,.78);const chair=foldingChair(g,1.27,-.06,-.25);chair.userData.cloth.name="seaside-striped-cloth";flutterInk(chair.userData.cloth,key,{top:1.22,length:.69,amplitude:.13,speed:.9});
     for(let i=0;i<7;i++)line(g,[[-3.3+i*.72,.34,-5.4-i*.10],[-3.1+i*.72,.35,-5.4-i*.10],[-2.8+i*.72,.34,-5.4-i*.10]]);
     for(let i=0;i<3;i++)gullFlight(g,key,-3+i*2.5,1.9+i*.18,-13,.65);return g;}
   function openBook(p,x,y,z,w=.94,d=.62){const g=group(p,x,y,z);g.rotation.y=-.06;
@@ -420,7 +428,7 @@ export function createReferenceScenes({root,animations}) {
       line(page,[[0,.039,-d/2],[side*w*.25,.094,-d/2],[side*w*.5,.059,-d/2],[side*w*.5,.059,d/2],[side*w*.25,.094,d/2],[0,.039,d/2]]);}
     line(g,[[0,.032,-d/2],[0,.034,0],[0,.032,d/2]],true);shadow(g,-.04,-.014,.03,w*.55,d*.44,70);return g;}
   function bookstore(){const key='bookstoreStudy',g=group(root);const shelf=group(g,-1.65,0,-2.6);shelf.rotation.y=.08;box(shelf,1.06,3.30,.12,0,1.65,-.20,dark);for(const x of [-.56,.56])box(shelf,.075,3.42,.42,x,1.71,0,shaded);
-    for(let row=0;row<6;row++){const yy=.20+row*.61;box(shelf,1.20,.065,.48,0,yy,.02,shaded);if(row===5)continue;let xx=-.48;for(let i=0;i<10;i++){const bw=.065+rnd()*.045,bh=.38+rnd()*.14;const b=box(shelf,bw,bh,.28,xx+bw/2,yy+.045+bh/2,.045,i%6===row?dark:paper,.005);b.rotation.z=(rnd()-.5)*.13;line(b,[[-bw*.32,-bh*.37,.145],[-bw*.32,bh*.35,.145]]);for(const by of [-bh*.29,bh*.30])segment(b,[-bw*.43,by,.147],[bw*.43,by,.147]);xx+=bw+.008;if(xx>.44)break;}}
+    for(let row=0;row<6;row++){const yy=.20+row*.61;box(shelf,1.20,.065,.48,0,yy,.02,shaded);if(row===5)continue;let xx=-.48;for(let i=0;i<10;i++){const bw=.065+rnd()*.045,bh=.38+rnd()*.14;const b=box(shelf,bw,bh,.28,xx+bw/2,yy+.045+bh/2,.045,i%6===row?dark:paper,.005);b.name="bookshop-spine";b.rotation.z=(rnd()-.5)*.13;line(b,[[-bw*.32,-bh*.37,.145],[-bw*.32,bh*.35,.145]]);for(const by of [-bh*.29,bh*.30])segment(b,[-bw*.43,by,.147],[bw*.43,by,.147]);xx+=bw+.008;if(xx>.44)break;}}
     window(g,1.70,2.30,-2.9,1.72,2.63,{cross:true});book(g,1.87,1.06,-2.57,.32,.24,-.12);cyl(g,.055,.075,.23,1.30,1.15,-2.63,paper);
     const outside=group(g,3.1,0,-3.7);outside.name='bookshop-outside-tree';
     const bough=new THREE.CatmullRomCurve3([[0,0,0],[-.10,1.2,.01],[-.32,1.9,0],[-.9,2.35,.02],[-1.95,2.65,0]].map(V));
@@ -438,10 +446,10 @@ export function createReferenceScenes({root,animations}) {
     s.moveTo(0,0);s.bezierCurveTo(-width,len*.24,-width,len*.70,0,len);s.bezierCurveTo(width,len*.68,width,len*.22,0,0);
     const m=mesh(p,new THREE.ExtrudeGeometry(s,{depth:.008,bevelEnabled:false,curveSegments:10}),...a,paper);
     m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),bv.sub(av).normalize());
-    line(m,[[0,.015,.012],[.005,len*.5,.016],[0,len-.02,.012]]);return m;
+    line(m,[[0,.015,.012],[.005,len*.5,.016],[0,len-.02,.012]]);paintRole(m,"foliage");return m;
   }
   function potPlant(p,x,y,z,scale=1,fern=false,key=null){
-    const g=group(p,x,y,z);g.scale.setScalar(scale);cyl(g,.22,.15,.32,0,.16,0,shaded);cyl(g,.23,.23,.055,0,.32,0);cyl(g,.20,.20,.009,0,.35,0,ink);ellipse(g,.23,.23,0,.35,0);
+    const g=group(p,x,y,z);paintRole(g,"terracotta");g.scale.setScalar(scale);cyl(g,.22,.15,.32,0,.16,0,shaded);cyl(g,.23,.23,.055,0,.32,0);cyl(g,.20,.20,.009,0,.35,0,ink);ellipse(g,.23,.23,0,.35,0);
     const foliage=group(g);
     for(let i=0;i<(fern?7:6);i++){const a=i*2.399,ex=Math.cos(a)*.36,ez=Math.sin(a)*.27,ey=.85+rnd()*.5;line(foliage,[[0,.35,0],[ex*.4,.68,ez*.4],[ex,ey,ez]],true);
       if(fern){for(let j=1;j<8;j++){const u=j/9,c=[ex*u,.35+(ey-.35)*u,ez*u];for(const sign of [-1,1])leaf(foliage,c,[c[0]+sign*(1-u)*.29,c[1]+.12,c[2]+.06],.04);}}
@@ -461,7 +469,7 @@ export function createReferenceScenes({root,animations}) {
     const basket=group(g,-1.35,3.1,-2.7);potPlant(basket,0,-1.1,0,.70,true,key);for(const xx of [-.17,.17])line(basket,[[xx,-.9,0],[0,0,0]],true);animations[key].push(t=>{basket.rotation.z=Math.sin(t*.7)*.065;basket.rotation.x=Math.sin(t*.55)*.035;});
     for(let i=0;i<8;i++)line(g,[[-2.8,.01,-3.2+i*.5],[0,.01,-3.2+i*.5],[2.8,.01,-3.2+i*.5]]);return g;
   }
-  function candle(p,x,y,z,key){const g=group(p,x,y,z);cyl(g,.085,.10,.17,0,.085,0,shaded);ellipse(g,.08,.08,0,.175,0);const flame=ball(g,.022,.058,.015,0,.235,0,ink);animations[key].push(t=>{flame.scale.y=.86+Math.sin(t*3.1)*.09;flame.rotation.z=Math.sin(t*2.3)*.13;});return g;}
+  function candle(p,x,y,z,key){const g=group(p,x,y,z);paintRole(g,"ochre");cyl(g,.085,.10,.17,0,.085,0,shaded);ellipse(g,.08,.08,0,.175,0);const flame=ball(g,.022,.058,.015,0,.235,0,ink);paintRole(flame,"ochre");animations[key].push(t=>{flame.scale.y=.86+Math.sin(t*3.1)*.09;flame.rotation.z=Math.sin(t*2.3)*.13;});return g;}
   function jazz(){const key='jazzStudy',g=group(root);
     box(g,5.9,.16,2.1,0,.08,-3.4,shaded);for(let i=0;i<19;i++)line(g,[[-2.85+i*.31,.17,-4.4],[-2.85+i*.31,.17,-2.35]]);
     // Small upright piano: lid, exposed keys, pedals, and a player seen in profile.
@@ -486,7 +494,7 @@ export function createReferenceScenes({root,animations}) {
     for(const xx of [-2.65,2.65])rod(g,[xx,0,-1.9],[xx,3.1,-1.9],.018,shaded);line(g,[[-2.65,2.94,-1.9],[0,2.78,-1.9],[2.65,2.94,-1.9]],true);
     for(let i=0;i<3;i++){const clothX=-1.65+i*1.08,clothY=2.78+.16*(clothX/2.65)**2;const cloth=group(g,clothX,clothY,-1.9);cloth.name="rooftop-laundry";const s=new THREE.Shape();if(i===1){s.moveTo(-.28,0);s.lineTo(.28,0);s.lineTo(.29,-.88);s.lineTo(-.27,-.88);}else{s.moveTo(-.16,0);s.lineTo(-.42,-.12);s.lineTo(-.34,-.35);s.lineTo(-.20,-.27);s.lineTo(-.22,-.80);s.lineTo(.23,-.80);s.lineTo(.21,-.27);s.lineTo(.35,-.35);s.lineTo(.43,-.12);s.lineTo(.16,0);s.quadraticCurveTo(0,-.15,-.16,0);}s.closePath();mesh(cloth,new THREE.ExtrudeGeometry(s,{depth:.013,bevelEnabled:false}));line(cloth,s.getPoints(18).map(v=>[v.x,v.y,.025]),true);for(const xx of [-.16,.16]){const peg=box(g,.04,.11,.04,clothX+xx,2.78+.16*((clothX+xx)/2.65)**2,-1.88,shaded,.004);peg.name="rooftop-peg";}for(const xx of [-.10,.05,.15])line(cloth,[[xx,-.18,.025],[xx-.02,-.45,.035],[xx+.02,-.73,.025]]);flutterInk(cloth,key,{top:0,length:.8,amplitude:.16,speed:.75+i*.08});}
     const t=bistroTable(g,.05,.8,.88);const radio=group(t,-.12,.87,-.04);box(radio,.62,.35,.20,0,.175,0,shaded,.035);for(let i=0;i<12;i++)line(radio,[[-.26+i*.027,.08,.107],[-.26+i*.027,.27,.107]]);for(const yy of [.10,.25]){const dial=cyl(radio,.045,.045,.02,.22,yy,.12);dial.rotation.x=Math.PI/2;}rod(radio,[.17,.33,0],[.40,.86,0],.005,ink);book(t,.30,.9,.27,.35,.25,-.18);
-    const chair=foldingChair(g,1.42,.05,-.30);flutterInk(chair.userData.cloth,key,{top:1.22,length:.69,amplitude:.10});potPlant(g,-2.05,0,-.75,.9,false,key);for(let i=0;i<7;i++)line(g,[[-3,.01,-2.8+i*.55],[3,.01,-2.8+i*.55]]);
+    const chair=foldingChair(g,1.42,.05,-.30);chair.userData.cloth.name="seaside-striped-cloth";flutterInk(chair.userData.cloth,key,{top:1.22,length:.69,amplitude:.10});potPlant(g,-2.05,0,-.75,.9,false,key);for(let i=0;i<7;i++)line(g,[[-3,.01,-2.8+i*.55],[3,.01,-2.8+i*.55]]);
     const bird=group(g,-1.2,.92,-3.2);ball(bird,.10,.08,.13,0,0,0,shaded);ball(bird,.06,.06,.06,.08,.10,0);line(bird,[[.13,.1,0],[.18,.08,0]]);animations[key].push(t=>bird.rotation.y=Math.sin(t*.23)*.25);occasion(g,key,'rooftop-bird-hop',(u,e)=>{bird.position.x=-1.2+e*.26;bird.position.y=.92+Math.abs(Math.sin(Math.max(0,u)*Math.PI*3))*e*.13;},{start:11,duration:3,period:34,sound:'bird',pan:-.4});return g;}
   function ferry(){const key='ferryStudy',g=group(root);
     line(g,[[-25,1.0,-26],[0,1.03,-26],[25,1.0,-26]]);movingWater(g,key,'ferry-water',.8);
@@ -525,9 +533,9 @@ export function createReferenceScenes({root,animations}) {
   Object.assign(views,{laundromat:{eye:[0,1.35,3.1],pitch:-.08,fov:49},cinema:{eye:[0,1.30,3.0],pitch:.02,fov:52},picnic:{eye:[0,.82,2.65],pitch:-.12,fov:52},pottery:{eye:[0,1.37,2.8],pitch:-.14,fov:49},porch:{eye:[0,1.28,2.7],pitch:-.10,fov:52}});
   Object.assign(views,{kyoto:{eye:[0,1.10,3.0],pitch:-.11,fov:48},marrakech:{eye:[0,1.28,3.1],pitch:-.08,fov:49},oaxaca:{eye:[0,1.26,3.15],pitch:-.09,fov:50},hanoi:{eye:[0,1.34,2.6],pitch:-.23,fov:54},kenya:{eye:[0,1.36,3.1],pitch:-.03,fov:50},reykjavik:{eye:[0,1.15,2.05],pitch:-.16,fov:50},mumbai:{eye:[0,1.20,3.15],pitch:-.11,fov:51},buenosaires:{eye:[0,1.32,3.2],pitch:-.14,fov:52},lisbon:{eye:[0,1.30,3.15],pitch:-.10,fov:49},havana:{eye:[0,1.22,3.0],pitch:-.12,fov:50},berlin:{eye:[0,1.30,3.1],pitch:-.07,fov:52}});
   Object.assign(views,{car:{eye:[0,1.24,2.25],pitch:-.08,fov:52},lookout:{eye:[0,1.38,2.65],pitch:-.05,fov:53},aquarium:{eye:[0,1.24,3.05],pitch:.01,fov:51},darkroom:{eye:[0,1.36,2.75],pitch:-.11,fov:49},observatory:{eye:[0,1.34,2.95],pitch:.04,fov:52},bakery:{eye:[0,1.30,2.85],pitch:-.09,fov:50},hammam:{eye:[0,1.25,2.85],pitch:.03,fov:53},airport:{eye:[0,1.28,2.95],pitch:-.05,fov:52},gallery:{eye:[0,1.30,3.10],pitch:-.03,fov:50},lake:{eye:[0,1.04,2.35],pitch:-.09,fov:52}});
-  const result={};for(const [key,make] of Object.entries(factories)){animations[key+'Study']=[];result[key]={make:()=>{seed=418+Object.keys(factories).indexOf(key)*7919;return make();},...views[key],yaw:0,reference:['home','paris','train','cabin','seaside','bookstore'].includes(key)?'references/midjourney/'+key+'.png':null,animation:key+'Study'};}
+  const result={};for(const [key,make] of Object.entries(factories)){animations[key+'Study']=[];result[key]={make:()=>{seed=418+Object.keys(factories).indexOf(key)*7919;return applyPainting(make(),key,{paper,shaded,dark,plain,ink});},...views[key],...paintingViews[key],reference:['home','paris','train','cabin','seaside','bookstore'].includes(key)?'references/midjourney/'+key+'.png':null,animation:key+'Study'};}
   // Berlin can also be drawn in neon on black: same model, same seed, its own clock list.
   animations.berlinNeonStudy=[];
-  result.berlin.styles={ink:{label:'Ink'},neon:{label:'Neon',make:()=>{seed=418+Object.keys(factories).indexOf('berlin')*7919;return berlin.neon();},animation:'berlinNeonStudy',background:nightBackground}};
+  result.berlin.styles={ink:{label:'Paint'},neon:{label:'Neon',make:()=>{seed=418+Object.keys(factories).indexOf('berlin')*7919;return berlin.neon();},animation:'berlinNeonStudy',background:nightBackground}};
   return result;
 }

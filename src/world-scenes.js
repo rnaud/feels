@@ -279,7 +279,7 @@ export function createWorldScenes(h){
   const stringPts=[];for(let i=0;i<=24;i++){const x=-3.2+i*.267;stringPts.push([x,2.10-.09*Math.cos(i/24*Math.PI*2),-2.45]);}
   line(g,stringPts,false,false,false);
   for(let i=0;i<7;i++){
-   const x=-2.6+i*.87;const pivot=group(g,x,2.28-Math.abs(x)*.035,-2.45);
+   const x=-2.6+i*.87;const pivot=group(g,x,2.28-Math.abs(x)*.035,-2.45);pivot.name="oaxaca-flag-"+i;
    const shape=new THREE.Shape();shape.moveTo(-.22,-.02);shape.lineTo(.22,-.02);shape.lineTo(.19,-.36);shape.lineTo(-.19,-.36);shape.closePath();
    mesh(pivot,new THREE.ExtrudeGeometry(shape,{depth:.006,bevelEnabled:false}),0,0,0,paper);
    const pts=shape.getPoints(4).map(v=>[v.x,v.y,.012]);line(pivot,pts,false,false,true);
@@ -498,12 +498,12 @@ export function createWorldScenes(h){
   const jar=group(counter,.55,.82,-.16);cyl(jar,.12,.13,.22,0,.11,0,shaded);cyl(jar,.125,.125,.025,0,.23,0,ink);for(let i=0;i<5;i++)ball(jar,.035,.020,.030,-.06+i*.03,.20,Math.sin(i)*.03,shaded);
   const cup=group(counter,.30,.82,.24);cyl(cup,.044,.036,.080,0,.040,0,paper);cyl(cup,.036,.033,.045,0,.045,0,dark);ellipse(cup,.044,.044,0,.082,0,true);steam(cup,key,0,.09,0,.20,.025);
   // The tarpaulin, poles and hanging packets.
-  const tarp=box(g,5.8,.07,2.6,0,2.14,.85,plain,.02);tarp.rotation.x=-.05;
+  const tarp=box(g,5.8,.07,2.6,0,2.14,.85,plain,.02);tarp.rotation.x=-.05;tarp.name="mumbai-tarp";
   for(let i=0;i<7;i++)line(g,[[-2.8+i*.93,2.08,-.4],[-2.8+i*.93,2.20,2.0]],i%3===0);
   line(g,[[-2.9,2.16,-.42],[0,2.10,-.42],[2.9,2.16,-.42]],true);
   for(const x of [-2.9,2.9]){rod(g,[x,0,.9],[x,2.1,.9],.045,shaded);rod(g,[x,2.1,.9],[x,2.15,1.9],.025,shaded);}
   const packets=group(g,0,1.18,.36);
-  const packetPivots=[];for(let i=0;i<7;i++){const x=-1.62+i*.54,p=group(packets,x,0,0);box(p,.17,.24,.010,0,-.14,0,i%2?shaded:paper,.003);line(p,[[-.06,-.04,.007],[.06,-.04,.007]],true);line(p,[[0,-.26,.007],[0,-.19,.007]],true);packetPivots.push({p,phase:x});}
+  const packetPivots=[];for(let i=0;i<7;i++){const x=-1.62+i*.54,p=group(packets,x,0,0);p.name="mumbai-packet-"+i;box(p,.17,.24,.010,0,-.14,0,i%2?shaded:paper,.003);line(p,[[-.06,-.04,.007],[.06,-.04,.007]],true);line(p,[[0,-.26,.007],[0,-.19,.007]],true);packetPivots.push({p,phase:x});}
   line(g,[[-1.85,1.20,.36],[1.85,1.20,.36]],true);
   box(g,5.8,.16,.22,0,2.04,-.34,shaded,.015);for(let i=0;i<5;i++)line(g,[[-2.5+i*1.2,2.11,-.44],[-2.5+i*1.2,1.99,-.26]]);
   const chaiSign=group(g,-1.55,1.92,-.39);const cc=document.createElement('canvas');cc.width=384;cc.height=128;const cx=cc.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,384,128);cx.fillStyle='#171717';cx.font='54px Georgia';cx.textAlign='center';cx.fillText('CHAI',192,86);const ct=new THREE.CanvasTexture(cc);ct.colorSpace=THREE.SRGBColorSpace;chaiSign.add(new THREE.Mesh(new THREE.PlaneGeometry(.72,.24),new THREE.MeshBasicMaterial({map:ct})));

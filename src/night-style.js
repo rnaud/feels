@@ -1,10 +1,8 @@
 import * as THREE from 'three';
 
-// A second way of drawing the same geometry: black paper, light instead of
-// shadow. Silhouettes and ink lines become neon that runs from magenta on the
-// left to cyan on the right; surfaces only show hatching where one of the two
-// coloured lights reaches them. Everything breathes softly with the beat —
-// there is deliberately no hard strobe.
+// A nocturnal painting palette for the same geometry. Soft magenta and cyan
+// light fills the surfaces before the shared brush pass. Everything breathes
+// softly with the beat; there is deliberately no hard strobe.
 export const nightBackground=0x040408;
 const MAGENTA='vec3(1.,.16,.58)',CYAN='vec3(.12,.85,1.)';
 
@@ -38,41 +36,25 @@ export function createNightStyle(){
    shader.fragmentShader='varying vec3 penP; varying vec3 penN; uniform float nightBeat; uniform float nightDensity;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
       vec3 n=normalize(penN); vec3 an=abs(n);
       vec2 p=an.y>an.x&&an.y>an.z?penP.xz:(an.x>an.z?penP.zy:penP.xy);
-      float wobble=sin(p.y*113.+p.x*49.)*.055+sin(p.x*207.)*.025;
-      float a=(p.x+p.y*.38)*65.+wobble;
-      float b=(p.x-p.y*.77)*59.+wobble;
-      float stroke=1.-smoothstep(.047,.047+max(fwidth(a)*.48,.03),abs(fract(a)-.5));
-      float cross=1.-smoothstep(.040,.040+max(fwidth(b)*.48,.03),abs(fract(b)-.5));
-      float reach=1.-nightDensity*.4;
-      float uneven=sin(p.x*5.7+p.y*3.1)*.06;
-      float fromLeft=stroke*smoothstep(.30,.55,dot(n,normalize(vec3(-1.,.25,.45)))*reach+uneven);
-      float fromRight=cross*smoothstep(.30,.55,dot(n,normalize(vec3(1.,.25,.45)))*reach-uneven);
-      float fade=1.-smoothstep(.75,1.6,fwidth(a));
+      float uneven=sin(p.x*5.7+p.y*3.1)*.04+sin(p.y*9.2-p.x*4.8)*.025;
+      float fromLeft=smoothstep(-.3,.85,dot(n,normalize(vec3(-1.,.25,.45)))+uneven);
+      float fromRight=smoothstep(-.3,.85,dot(n,normalize(vec3(1.,.25,.45)))-uneven);
       vec3 lit=${MAGENTA}*fromLeft+${CYAN}*fromRight;
-      diffuseColor.rgb=vec3(.010,.010,.020)+lit*fade*(.40+.60*nightBeat)*.72;`);
+      diffuseColor.rgb=vec3(.010,.010,.020)+lit*(.40+.60*nightBeat)*(.24-nightDensity*.14);`);
   };
   material.customProgramCacheKey=()=>`feels-night-surface-${density}`;
   return material;
  }
- // Re-ink a world built with the ordinary pen kit.
+ // Recolor a world built with the shared geometry kit.
  function apply(world,{paper,shaded,dark,plain,ink}){
   const swap=new Map([[paper,surface(0)],[shaded,surface(.34)],[dark,surface(.68)],[plain,black],[ink,solid]]);
   const nightWash=new THREE.MeshBasicMaterial({color:nightBackground,transparent:true,opacity:0,depthWrite:false});
-  let outline=null;
   world.traverse(object=>{
    const material=object.material;if(!material)return;
    if(swap.has(material))object.material=swap.get(material);
    else if(material.userData?.isWash){object.material=nightWash;object.visible=false;}
    else if(material.isLineBasicMaterial)object.material=material.color.r>.5?lineBlack:line;
-   else if(material.side===THREE.BackSide){
-    if(!outline){
-     // Keep the pen kit's screen-space silhouette and only change its colour.
-     outline=new THREE.MeshBasicMaterial({color:0xffffff,side:THREE.BackSide});
-     outline.onBeforeCompile=shader=>{material.onBeforeCompile(shader);gradient(shader,.9);};
-     outline.customProgramCacheKey=()=>'feels-night-outline';
-    }
-    object.material=outline;
-   }
+   else if(material.side===THREE.BackSide){object.visible=false;object.material=black;}
   });
  }
  const light=(color,opacity)=>new THREE.MeshBasicMaterial({color,transparent:true,opacity,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide});

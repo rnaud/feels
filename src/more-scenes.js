@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { paintRole } from './painting-style.js';
 
-// Ten additional quiet places built in the same modeled-ink kit: real volumes,
-// surface-attached hatching, continuous gentle motion, and one recurring event.
+// Ten additional quiet places built in the shared geometry kit: real volumes,
+// painted surfaces, continuous gentle motion, and one recurring event.
 export function createMoreScenes(h){
  const {root,animations,group,mesh,box,ball,cyl,line,rod,ellipse,rect,shadow,coffee,book,person,flutterInk,occasion,ink,plain,paper,shaded,dark,rain,hatch,wallHatch,rnd}=h;
 
@@ -12,8 +13,9 @@ export function createMoreScenes(h){
   return g;
  }
  function pine(parent,x,y,z,s=1){
-  const g=group(parent,x,y,z);g.scale.setScalar(s);
+  const g=group(parent,x,y,z);g.scale.setScalar(s);paintRole(g,"foliage");
   rod(g,[0,0,0],[0,1.7,0],.020,shaded);
+  for(let tier=0;tier<4;tier++)mesh(g,new THREE.ConeGeometry(.44-tier*.085,.70,9),0,.45+tier*.34,0,shaded);
   const seg=[];
   for(let k=0;k<12;k++){
    const yy=.22+k*.115,w=(1.75-yy)*.30;
@@ -248,7 +250,7 @@ export function createMoreScenes(h){
   // Five translucent pulsing jellyfish.
   const jellies=[];
   for(const [x,y,z,s,ph]of [[-1.15,1.85,-3.1,.95,0],[-.22,2.15,-3.8,.78,1.3],[.88,1.62,-3.3,1.05,2.4],[1.42,2.18,-4.3,.72,3.6],[-1.65,1.28,-4.1,.68,4.9]]){
-   const jf=group(g,x,y,z);jf.scale.setScalar(s);
+   const jf=group(g,x,y,z);jf.name="aquarium-jellyfish";jf.scale.setScalar(s);
    const bell=mesh(jf,new THREE.SphereGeometry(.22,20,12,0,Math.PI*2,0,Math.PI*.55),0,0,0,paper);
    ellipse(jf,.21,.21,0,.02,0,true);
    const tents=[];
@@ -357,7 +359,7 @@ export function createMoreScenes(h){
   const prints=[];
   for(let i=0;i<5;i++){
    const px=-1.4+i*.70,py=1.96+.12*(px/2.4)**2;
-   const pr=group(g,px,py,-.75);
+   const pr=group(g,px,py,-.75);pr.name="darkroom-print-"+i;
    box(pr,.03,.08,.025,0,-.02,0,shaded,.004);
    box(pr,.34,.44,.008,0,-.26,0,paper,.004);
    rect(pr,0,-.26,.007,.28,.38,.004,true);
@@ -498,7 +500,7 @@ export function createMoreScenes(h){
   box(g,1.5,3.4,.20,-2.65,1.7,-3.55,paper,.01);box(g,1.5,3.4,.20,2.65,1.7,-3.55,paper,.01);
   box(g,3.9,.55,.20,0,3.12,-3.55,paper,.01);
   // Corrugated shutter lowered to y = 1.05, leaving a bright low dawn gap below.
-  box(g,3.8,1.88,.10,0,1.98,-3.50,shaded,.01);
+  box(g,3.8,1.88,.10,0,1.98,-3.50,shaded,.01).name="bakery-shutter";
   for(let y=1.10;y<=2.84;y+=.11)line(g,[[-1.88,y,-3.44],[1.88,y,-3.44]],y<1.16);
   rect(g,0,1.55,-3.46,3.82,2.80,.02,true);
   // Diagonal shafts of early dawn light under the shutter and drifting flour motes.
@@ -519,7 +521,7 @@ export function createMoreScenes(h){
    box(rack,1.06,.035,.70,0,y,0,shaded,.006);
    for(let j=0;j<3;j++){
     const lx=-.30+j*.30;
-    ball(rack,.12,.075,.16,lx,y+.075,0,paper);
+    paintRole(ball(rack,.12,.075,.16,lx,y+.075,0,paper),"ochre");
     line(rack,[[lx-.05,y+.14,-.06],[lx+.05,y+.14,.06]],true);
    }
   }
@@ -536,7 +538,7 @@ export function createMoreScenes(h){
   box(table,.74,.022,.44,-.36,.875,-.02,shaded,.004);
   for(let i=0;i<7;i++)line(table,[[-.70+i*.115,.89,-.22],[-.70+i*.115,.89,.18]]);
   for(const bx of [-.54,-.18]){
-   ball(table,.145,.095,.145,bx,.955,-.02,paper);
+   paintRole(ball(table,.145,.095,.145,bx,.955,-.02,paper),"ochre");
    line(table,[[bx-.07,1.035,-.06],[bx+.07,1.035,.06]],true);
    line(table,[[bx-.06,1.035,.05],[bx+.06,1.035,-.05]]);
   }
@@ -621,7 +623,7 @@ export function createMoreScenes(h){
   // Foreground marble ledge beside you with folded pestemal towel and brass bathing bowl (tas).
   const ledge=group(g,.95,0,1.38);ledge.rotation.y=-.26;
   box(ledge,1.35,.44,.62,0,.22,0,paper,.02);
-  box(ledge,.44,.075,.32,-.26,.48,.02,shaded,.02);
+  box(ledge,.44,.075,.32,-.26,.48,.02,shaded,.02).name="hammam-towel";
   for(let i=0;i<5;i++)line(ledge,[[-.46,.52,-.08+i*.045],[-.06,.52,-.08+i*.045]],i%2===0);
   cyl(ledge,.12,.085,.08,.30,.48,-.02,shaded);ellipse(ledge,.12,.12,.30,.522,-.02,true);
   // Event: a single droplet falls from the high dome into the marble basin with expanding ripples.
@@ -660,7 +662,7 @@ export function createMoreScenes(h){
   box(podium,.42,.22,.03,.28,1.76,-.16,paper,.01);rect(podium,.28,1.76,-.14,.36,.16,.008,true);
   // Row of linked gate chairs in midground and foreground.
   function chairRow(parent,x,z,count){
-   const r=group(parent,x,0,z);
+   const r=group(parent,x,0,z);r.name="airport-seat";
    rod(r,[-(count-.5)*.34,.40,0],[(count-.5)*.34,.40,0],.028,dark);
    for(const lx of [-(count-.6)*.34,(count-.6)*.34])rod(r,[lx,.40,0],[lx,.02,0],.028,dark);
    for(let i=0;i<count;i++){
@@ -780,7 +782,7 @@ export function createMoreScenes(h){
    ropePos.needsUpdate=true;
   });
   // Foreground tufted leather bench with folded pamphlet and leaning umbrella.
-  const bench=group(g,0,0,1.75);
+  const bench=group(g,0,0,1.75);bench.name="gallery-bench";
   box(bench,2.45,.18,.74,0,.44,0,shaded,.05);
   for(const dx of [-.78,0,.78])ball(bench,.028,.015,.028,dx,.535,0,ink);
   for(const dx of [-1.02,1.02])for(const dz of [-.24,.24])rod(bench,[dx,.36,dz],[dx,.02,dz],.026,dark);
@@ -858,19 +860,31 @@ export function createMoreScenes(h){
    const rx=side*(1.15+rnd()*1.6),rz=-.2-i*.42+(rnd()-.5)*.2,h=1.35+rnd()*.95;
    const pts=[];for(let j=0;j<=8;j++)pts.push([rx,j/8*h,rz]);
    const stalk=line(g,pts,i%3===0);
-   const cattail=i%3===0?cyl(g,.022,.022,.16,rx,h*.84,rz,dark):null;
+   const cattail=i%3===0?paintRole(cyl(g,.022,.022,.16,rx,h*.84,rz,dark),"wood"):null;
    reeds.push({p:stalk.geometry.attributes.position,cattail,rx,rz,h,ph:rx*2.1+rz});
   }
-  animations[key].push(t=>reeds.forEach(({p,cattail,rx,rz,h,ph})=>{
+  // Filled stalks survive the brush pass and follow the same wind as the line study.
+  const reedPaint=new THREE.InstancedMesh(new THREE.CylinderGeometry(.012,.018,1,6),paper,reeds.length*8);
+  paintRole(reedPaint,'foliage');g.add(reedPaint);
+  const reedTransform=new THREE.Object3D(),reedA=new THREE.Vector3(),reedB=new THREE.Vector3(),reedUp=new THREE.Vector3(0,1,0);
+  animations[key].push(t=>reeds.forEach(({p,cattail,rx,rz,h,ph},reedIndex)=>{
    const bend=Math.sin(t*.75+ph)*.14;
    for(let i=0;i<p.count;i++){const u=i/(p.count-1);p.setXYZ(i,rx+bend*u*u,u*h,rz+Math.cos(t*.55+ph)*.05*u*u);}
    p.needsUpdate=true;
    if(cattail)cattail.position.set(rx+bend*.70,h*.84,rz+Math.cos(t*.55+ph)*.035);
+   for(let j=0;j<8;j++){
+    reedA.fromBufferAttribute(p,Math.round(j/8*(p.count-1)));reedB.fromBufferAttribute(p,Math.round((j+1)/8*(p.count-1)));
+    reedTransform.position.copy(reedA).add(reedB).multiplyScalar(.5);
+    reedB.sub(reedA);reedTransform.scale.set(1,reedB.length(),1);
+    reedTransform.quaternion.setFromUnitVectors(reedUp,reedB.normalize());reedTransform.updateMatrix();
+    reedPaint.setMatrixAt(reedIndex*8+j,reedTransform.matrix);
+   }
+   reedPaint.instanceMatrix.needsUpdate=true;
   }));
   // Floating lotus pads gently bobbing on the water ahead.
   const pads=[];
   for(const [px,pz,r]of [[-.95,-2.3,.28],[.88,-2.7,.32],[-.25,-3.6,.24],[1.25,-3.9,.26],[-1.45,-4.2,.30],[.35,-4.8,.22]]){
-   const pad=group(g,px,.02,pz);
+   const pad=group(g,px,.02,pz);pad.name="lake-lotus-pad";
    mesh(pad,new THREE.CircleGeometry(r,20,0,Math.PI*1.85),0,0,0,paper,false).rotation.x=-Math.PI/2;
    ellipse(pad,r,r,0,.005,0,true);
    pads.push({pad,ph:px*2+pz});

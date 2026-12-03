@@ -1,6 +1,6 @@
 # feels
 
-Thirty-seven quiet, first-person Three.js scenes in black and white: a rainy afternoon at home, a café terrace in Paris, a slow train, a cabin in the snow, a seaside balcony, a bookshop reading corner, a rainy greenhouse, a jazz bar, an evening rooftop, a ferry crossing, a midnight kitchen, a late-night laundromat, an empty cinema, a Sunday picnic, a pottery studio, a porch after the rain, a rainy Kyoto tea room, a Marrakech courtyard, an Oaxaca lunch table, a Hanoi balcony, a Kenyan tea veranda, a geothermal pool in Iceland, a Mumbai chai stall, a Buenos Aires milonga, a Lisbon stationer’s shop, a Havana domino patio, a Berlin club at two in the morning (which can also be drawn in neon), a parked car in a storm, a fire lookout tower, an aquarium gallery, a photo darkroom, an observatory dome, a pre-dawn bakery, an Istanbul hammam, an early airport gate, an empty museum gallery, and a moored boat among lakeside reeds.
+Thirty-seven quiet, first-person Three.js scenes rendered as living color paintings: a rainy afternoon at home, a café terrace in Paris, a slow train, a cabin in the snow, a seaside balcony, a bookshop reading corner, a rainy greenhouse, a jazz bar, an evening rooftop, a ferry crossing, a midnight kitchen, a late-night laundromat, an empty cinema, a Sunday picnic, a pottery studio, a porch after the rain, a rainy Kyoto tea room, a Marrakech courtyard, an Oaxaca lunch table, a Hanoi balcony, a Kenyan tea veranda, a geothermal pool in Iceland, a Mumbai chai stall, a Buenos Aires milonga, a Lisbon stationer’s shop, a Havana domino patio, a Berlin club at two in the morning (which also has a neon painting palette), a parked car in a storm, a fire lookout tower, an aquarium gallery, a photo darkroom, an observatory dome, a pre-dawn bakery, an Istanbul hammam, an early airport gate, an empty museum gallery, and a moored boat among lakeside reeds.
 
 ## Run
 
@@ -13,7 +13,19 @@ Open the local URL printed by Vite. `npm run build` creates the production site 
 
 Each scene places you at a fixed, seated eye height inside the world. Move the pointer for a gentle head turn or drag to look around. Left and right arrow keys switch to the previous or next feel, wrapping around the collection. These shortcuts pause inside dialogs and form controls. Focus the illustration and use up/down to tilt your gaze. The reset button or Home key restores the view. Choose a scene in the scrollable collection; each title carries a small drawn mark. Each world is built on its first visit, and only the selected scene animates. Each scene keeps its own animation time; returning to it or coming back from a background tab does not jump the motion forward. Ambient audio is optional and synthesized in the browser; use the sound switch and volume slider. Motion respects the operating system’s reduced-motion preference, and rendering/audio pause in background tabs.
 
-All thirty-seven scenes in the main edition are modeled 3D geometry with surface-attached pen shading. The original six follow the user’s hearted Midjourney studies; **See reference** opens those drawings. The thirty-one additional places extend the same visual vocabulary without new generated reference images. The earlier rendering and comparison controls have been removed. The drawings are not used as textures or backgrounds in the main edition. Audio is synthesized locally. Fonts load from Google Fonts, with local serif/sans-serif fallbacks.
+All thirty-seven scenes in the main edition are modeled 3D worlds rendered as paintings. Each place has a nine-color palette, opaque pigment surfaces, warm highlights, cool shadows, and contour-following brush marks. The original six still offer **Original study** to view their early generated composition references. Those images are not used as textures or backgrounds. Audio is synthesized locally. Fonts load from Google Fonts, with local serif/sans-serif fallbacks.
+
+## Painting renderer
+
+The renderer ports the painting passes and **Oil painting** preset from [Maxime Heckel’s painting9 demo](https://r3f.maximeheckel.com/painting9) to WebGL2. It accumulates paint from paper over 48 frames, with RGB structure-tensor orientation, depth/detail-adaptive brush sizes, color-specific brush recipes, curved procedural bristles, Mixbox pigment mixing, motion-driven selective repainting, and lighting from the resulting paint-height field.
+
+- `src/painting-shaders.js` contains the GLSL translations of the reference algorithms; `src/painting-pipeline.js` runs the eight render passes and manages ping-pong history. The reference's five-vector stroke records live in a float texture instead of a WebGPU storage buffer.
+- `src/art-direction.js` authors a distinct palette, seated camera, focal point, and light direction for each of the 37 places. `src/painting-compositions.js` adds filled landscapes, painted ceramics, textiles, tiles, flowers, and complete architecture where the drawing relied on empty paper or thin lines.
+- `src/painting-style.js` assigns material roles, colored light, and cast shadows. `src/paint-material.js` provides matte scene surfaces and textile/tile patterns before the painting passes.
+
+Painting updates run at up to 30 Hz with DPR 1 and a 1,400-pixel maximum buffer dimension. Motion refreshes affected regions while preserving paint underneath; changing scenes or resizing starts a new canvas. Paper and pigment lookup textures are bundled locally in `public/painting/`. Scene clocks, optional audio, keyboard navigation, reduced motion, and immersive mode are retained.
+
+For a controlled comparison, run Vite and open `/test/painting-reference.html`. This uses the reference's exact lemon model, camera, lights, background, paper, pigment lookup, frame, regional brushes, and oil preset at full desktop resolution. It is a development fixture and is not a production entry point. See [the pass mapping and attribution](docs/painting-reference.md) for implementation differences and asset sources.
 
 ## Publish
 
@@ -27,7 +39,7 @@ npm run deploy
 
 Local development remains at `/`.
 
-The new edition uses warm archival rag paper (`#faf8f3`), charcoal-sepia ink, broken scale-consistent vertical and contour pen hatching with translucent watercolor under-wash (`src/pen-material.js`), and a 4× MSAA multi-pass Sempé screen-space pipeline (`src/sempe-pipeline.js`) that extracts delicate crow-quill silhouettes, interior architectural creases, loose foreground retrace strokes, contact crevice wash, atmospheric distance fade, and cold-press paper grain. Foreground cups and books sit within reach; windows and spare scenery leave plenty of open paper. Every scene has visible, gentle object motion: a swishing cat tail, a turning waiter, passing trees, flickering fire, a rocking sailboat and fluttering towel, lifting book pages, swaying greenhouse foliage, a musician moving with the music, billowing laundry, a swinging lifebuoy, a kitchen clock pendulum, a tipping bamboo spout, expanding fountain rings, lifting papel picado, passing scooters, mist crossing the tea rows, white steam over dark water, a rocking chair, a standing fan, and a spinning record. These animate real geometry and transforms and respect reduced-motion settings. The train landscape loops in depth bands: hills, trees, and houses travel together, while nearby grass passes faster and distant hills drift more slowly. The bookshop tree is outside its window; only a thin top page lifts while the book stays on the table. Laundry stays attached to its pegs, towel stripes follow the cloth surface, and the café and piano figures move at their joints. Each scene has its own synthesized ambience.
+The painted edition keeps the collection’s seated compositions and gentle object motion: lifting pages, swaying leaves, passing trees, flickering fire, rocking boats, moving musicians, and drifting steam. These animate real geometry and transforms. Each place has its own synthesized ambience.
 
 ## Illustrated experiment
 
@@ -39,7 +51,7 @@ The six current references were generated in Midjourney V7, selected from the us
 
 ## Checks
 
-`npm test` checks finite, repeatable animation in all thirty-seven scenes, landscape motion and seamless train loops, the outside bookshop tree, the stationary book block, and fixed laundry pegs. `npm run build` validates both published editions. Browser review covers composition, rendering, sound controls, and keyboard navigation.
+`npm test` checks palette coverage, painted materials, double-sided cloth, renderer state restoration, bounded render targets, finite and repeatable animation in all thirty-seven scenes, landscape motion and seamless train loops, the outside bookshop tree, the stationary book block, and fixed laundry pegs. `npm run build` validates both published editions. Browser review covers composition, rendering, sound controls, and keyboard navigation.
 
 ## Stay here
 
@@ -62,7 +74,7 @@ The middle washer eases to a stop, rests, and starts again without a rotation ju
 
 The garden room, The cool courtyard, The long lunch, Above the old quarter, and The first picking bring the collection to twenty-one. They are set in Kyoto, Marrakech, Oaxaca, Hanoi, and the Kenyan tea highlands, and are available through the scene list, direct `?scene=kyoto|marrakech|oaxaca|hanoi|kenya` links, and left/right navigation in either view.
 
-All five are modeled in the same seated ink vocabulary. Kyoto opens a low tatami room onto a rain-wet garden; Marrakech shades a zellige courtyard and its fountain; Oaxaca sets a long lunch beneath papel picado; Hanoi looks down from a balcony rail over scooters and a flower seller; and the Kenyan veranda faces mist, tea rows, and a picker crossing below. Each has its own synthesized ambience—water, bamboo, cicadas, street traffic, highland birds—and quiet recurring events on the shared scene clock. The new scene code lives in `src/world-scenes.js`.
+All five are modeled in the same seated visual vocabulary. Kyoto opens a low tatami room onto a rain-wet garden; Marrakech shades a zellige courtyard and its fountain; Oaxaca sets a long lunch beneath papel picado; Hanoi looks down from a balcony rail over scooters and a flower seller; and the Kenyan veranda faces mist, tea rows, and a picker crossing below. Each has its own synthesized ambience—water, bamboo, cicadas, street traffic, highland birds—and quiet recurring events on the shared scene clock. The new scene code lives in `src/world-scenes.js`.
 
 
 ## Five more places
@@ -75,12 +87,12 @@ Reykjavík contrasts black water, white steam and a low aurora; Mumbai shelters 
 
 Two in the morning is the twenty-seventh place: the edge of a concrete dance floor in Berlin, at `?scene=berlin`. A cable-drum table with two bottles, a cloakroom tag and earplugs sits within reach; beyond it are a few dancers, a DJ booth with turning decks, speaker stacks whose cones move with the kick, a lighting truss, lasers, low fog and a slow mirror ball. Every so often the smoke machine beside the booth breathes out. The optional sound is a muffled 128 bpm pulse heard from the side of the room.
 
-This place can be drawn two ways, chosen with the **Ink / Neon** switch at the top left of the view (or `?scene=berlin&style=neon`):
+This place can be drawn two ways, chosen with the **Paint / Neon** switch at the top left of the view (or `?scene=berlin&style=neon`):
 
-- **Ink** is the collection’s usual white paper, pen silhouettes and drawn shadow.
-- **Neon** draws the same model on black. Silhouettes and ink lines run from magenta on the left to cyan on the right, surfaces are hatched only where one of the two coloured lights reaches them, and the brightness breathes with the beat. It adds what only light can show: beams from the cans, a sheet of laser haze and mirror-ball spots cast onto the real walls, floor and ceiling. There is no hard strobe.
+- **Paint** uses the collection’s colored pigment surfaces and layered brushwork.
+- **Neon** paints the same model on black, with magenta and cyan light, colored surfaces, and the shared brush pass. Brightness breathes with the beat. Beams, laser haze, and mirror-ball spots remain visible; there is no hard strobe.
 
-The model lives in `src/berlin-scene.js` and is built once per style from the same seed; `src/night-style.js` re-inks a world made with the ordinary pen kit, so another place can offer the style by adding a `styles` entry in `src/reference-scenes.js`. Each style keeps its own animation list on the shared per-scene clock, and the choice is remembered per place while the page is open.
+The model lives in `src/berlin-scene.js` and is built once per style from the same seed; `src/night-style.js` recolors a world made with the shared geometry kit, so another place can offer the style by adding a `styles` entry in `src/reference-scenes.js`. Each style keeps its own animation list on the shared per-scene clock, and the choice is remembered per place while the page is open.
 
 ## Ten more quiet places
 
