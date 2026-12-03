@@ -362,7 +362,7 @@ export function createMoreScenes(h){
   const ambientRing=ellipse(tray,.09,.07,0,.077,0,false);
   animations[key].push(t=>{const s=.85+Math.sin(t*1.6)*.15;ambientRing.scale.set(s,1,s);});
   // Overhead drying line with five clipped wet prints swaying in the vent draft.
-  line(g,[[-2.4,2.08,-.75],[0,1.96,-.75],[2.4,2.08,-.75]],true);
+  line(g,[[-2.4,2.08,-.75],[0,1.96,-.75],[2.4,2.08,-.75]],true).name='darkroom-drying-line';
   const prints=[];
   for(let i=0;i<5;i++){
    const px=-1.4+i*.70,py=1.96+.12*(px/2.4)**2;
@@ -764,7 +764,8 @@ export function createMoreScenes(h){
   }
   animations[key].push(t=>dust.forEach(({d,dx,dy,dz,ph})=>{d.position.set(dx+Math.sin(t*.3+ph)*.10,dy+Math.cos(t*.25+ph)*.08,dz);}));
   // Monumental framed ink seascape on the main wall.
-  const frame=group(g,-.65,1.88,-3.80);
+  const artwork=group(g);artwork.name='gallery-artwork';
+  const frame=group(artwork,-.65,1.88,-3.80);
   box(frame,3.15,2.05,.12,0,0,0,shaded,.025);
   box(frame,2.86,1.76,.14,0,0,.01,paper,.01);
   rect(frame,0,0,.085,2.86,1.76,.01,true);
@@ -776,13 +777,13 @@ export function createMoreScenes(h){
   const waves=[];for(let i=0;i<38;i++){const wx=-1.28+rnd()*2.4,wy=-.82+rnd()*.64;waves.push([[wx,wy,.09],[wx+.14+rnd()*.22,wy,.09]]);}
   hatch(frame,waves);
   // Small wall placard beside the painting.
-  box(g,.24,.18,.015,1.24,1.32,-3.82,paper,.004);rect(g,1.24,1.32,-3.805,.20,.14,.003,true);
+  box(artwork,.24,.18,.015,1.24,1.32,-3.82,paper,.004);rect(artwork,1.24,1.32,-3.805,.20,.14,.003,true);
   // Two low brass stanchions and a gently swaying velvet rope in front of the painting.
   for(const sx of [-2.25,.95]){
-   cyl(g,.12,.14,.04,sx,.02,-2.65,shaded);rod(g,[sx,.04,-2.65],[sx,.86,-2.65],.018,shaded);ball(g,.042,.042,.042,sx,.88,-2.65,shaded);
+   cyl(artwork,.12,.14,.04,sx,.02,-2.65,shaded);rod(artwork,[sx,.04,-2.65],[sx,.86,-2.65],.018,shaded);ball(artwork,.042,.042,.042,sx,.88,-2.65,shaded);
   }
   const ropePts=[];for(let i=0;i<=16;i++){const u=i/16;ropePts.push([-2.25+u*3.2,.84-Math.sin(u*Math.PI)*.22,-2.65]);}
-  const rope=line(g,ropePts,true);
+  const rope=line(artwork,ropePts,true);
   const ropePos=rope.geometry.attributes.position;
   animations[key].push(t=>{
    for(let i=0;i<ropePos.count;i++){const u=i/(ropePos.count-1);ropePos.setXYZ(i,-2.25+u*3.2,.84-Math.sin(u*Math.PI)*.22,-2.65+Math.sin(t*.65)*Math.sin(u*Math.PI)*.045);}
@@ -793,13 +794,13 @@ export function createMoreScenes(h){
   box(bench,2.45,.18,.74,0,.44,0,shaded,.05);
   for(const dx of [-.78,0,.78])ball(bench,.028,.015,.028,dx,.535,0,ink);
   for(const dx of [-1.02,1.02])for(const dz of [-.24,.24])rod(bench,[dx,.36,dz],[dx,.02,dz],.026,dark);
-  shadow(g,0,.006,1.82,1.32,.48,55);
+  shadow(bench,0,.006,.07,1.32,.48,55);
   const pamphlet=group(bench,.62,.54,.04);pamphlet.rotation.y=-.35;
   box(pamphlet,.22,.008,.30,0,0,0,paper,.002);line(pamphlet,[[0,.006,-.14],[0,.006,.14]],true);
   // Closed umbrella leaning against the left end of the bench.
-  rod(g,[-1.12,.03,1.88],[-.82,.72,1.62],.016,dark);
-  const hook=new THREE.CatmullRomCurve3([[-.82,.72,1.62],[-.78,.80,1.59],[-.72,.80,1.57],[-.70,.74,1.57]].map(a=>new THREE.Vector3(...a)));
-  mesh(g,new THREE.TubeGeometry(hook,14,.012,7,false),0,0,0,ink,false);
+  rod(bench,[-1.12,.03,.13],[-.82,.72,-.13],.016,dark);
+  const hook=new THREE.CatmullRomCurve3([[-.82,.72,-.13],[-.78,.80,-.16],[-.72,.80,-.18],[-.70,.74,-.18]].map(a=>new THREE.Vector3(...a)));
+  mesh(bench,new THREE.TubeGeometry(hook,14,.012,7,false),0,0,0,ink,false);
   // Event: a museum guard crosses behind the open doorway, pauses briefly, and walks on.
   const guard=person(g,2.5,0,-4.55,1.15,true,false);guard.name='gallery-guard';guard.visible=false;
   occasion(g,key,'gallery-guard',(u,e)=>{

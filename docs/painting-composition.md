@@ -56,3 +56,20 @@ The following are our design interpretations of those principles. The changes ha
 | Lake | Oblique ochre bow, enlarged lotus bank and open water between them |
 
 Desktop and portrait contact sheets were reviewed for all 37 scenes. Narrow canvases use limited authored gaze adjustments where the principal subject otherwise falls outside the crop. Still and Movement share the same arrangement; resetting the view returns to its authored composition.
+
+
+## Spatial audit after the painting conversion — December 3, 2026
+
+Reviewed all 37 scenes at the authored view, looking left and right, and looking down. The earlier mass rearrangements sometimes detached a subject from its support. The corrected layouts preserve complete assemblies and attachment points:
+
+- Paris includes neighboring facades, a continuous pavement and the curb in the same transformed street group. The cyclist retains its event schedule.
+- Train benches face across a supported table within one window bay; seat bases reach the floor and leave clearance around the table.
+- Greenhouse pots retain their supporting benches, which now have legs. Pottery shelves stay against their wall and have vertical brackets.
+- Rooftop laundry moves with its poles, pegs and drying line. The porch swing has a beam and supporting posts at its relocated suspension points. Darkroom prints meet their replacement drying cord.
+- Washers form a connected row clear of the foreground bench. The basket stays on that bench. Cinema rows and aisle share the stage axis.
+- Piano and stool remain on the jazz stage. Picnic canopy stays with its trunk. The Marrakech visiting pigeon follows the relocated fountain.
+- Oaxaca doorway and vine stay against the wall. Hanoi tray stays on the balcony rail. Mumbai counter, canopy, packets, cords and poles move together.
+- Pool bench legs reach the tabletop. The Buenos Aires instrument and adjacent chair travel with the table. Lisbon pigeonholes retain contact with their wall.
+- Berlin DJ, booth and riser stay aligned. Car dashboard, gauges, wipers, wheel and pillars retain their shared frame. Observatory telescope points toward the slit. Gallery artwork, label and barrier move together; the umbrella follows the bench.
+
+The sky is now a surrounding sphere rather than a finite plane, so turning the camera cannot expose rectangular backdrop edges. Other reviewed arrangements retained their existing geometry. Geometry regressions cover train clearance/support, the Paris block, drying-line attachment and sky coverage; the GPU interaction fixture checks camera history independently of the layouts.

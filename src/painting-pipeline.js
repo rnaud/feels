@@ -13,7 +13,7 @@ const oilRules=[
  [[.15,.09,0,.48],[.4,1,.08,1],[1,.85,1,.85],[.1,1,.05,38],[.3,.2,.8,.85],[.9,0,0,0],[0,1,0,1],[.01,0,.65,0]],
 ].flat().map(v=>new THREE.Vector4(...v));
 
-export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolution=1400,stableBrushes=false,fastSettle=false,painterly=false}={}){
+export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolution=1400,stableBrushes=false,fastSettle=false,painterly=false,resetOnViewChange=false}={}){
  const resolution=new THREE.Vector2(1,1),tileSize=new THREE.Vector2(1,1),strokeGrid=new THREE.Vector2(1,1);
  const target=(extra={})=>new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:false,stencilBuffer:false,...extra});
  const beauty=target({depthBuffer:true,depthTexture:new THREE.DepthTexture(1,1,THREE.UnsignedIntType)});
@@ -88,6 +88,9 @@ export function createPaintingPipeline(renderer,{frameEnabled=false,maxResolutio
     renderer.autoClear=true;
     viewCamera.updateMatrixWorld();
     const changed=viewCamera.matrixWorld.elements.some((v,i)=>Math.abs(v-paintedView.elements[i])>1e-5)||!viewCamera.projectionMatrix.equals(paintedProjection);
+    // Screen-space pigment cannot remain attached to a different camera view.
+    // Production starts from the current colored source while looking around.
+    if(changed&&resetOnViewChange)reset();
     if(fastSettle&&(changed||(lastMoving&&!moving)))remaining=48;
     lastMoving=moving;
     const building=fastSettle&&remaining>0;

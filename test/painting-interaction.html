@@ -1,0 +1,20 @@
+<!doctype html><html><head><meta charset="UTF-8"><link rel="icon" href="/favicon.svg"><title>Painting spatial and camera checks</title><style>body{margin:0}canvas{display:block}</style></head><body><script type="module">
+import * as THREE from 'three';
+import {createReferenceScenes} from '../src/reference-scenes.js';
+import {createPaintingPipeline} from '../src/painting-pipeline.js';
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});renderer.setSize(900,600);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.append(renderer.domElement);
+const scene=new THREE.Scene(),root=new THREE.Group(),animations={},worlds={};scene.add(root);
+const definitions=createReferenceScenes({root,animations});
+const pipeline=createPaintingPipeline(renderer,{stableBrushes:true,fastSettle:true,painterly:true,resetOnViewChange:!new URLSearchParams(location.search).has("legacy")});pipeline.setSize(900,600);
+const camera=new THREE.PerspectiveCamera(55,1.5,.04,120);
+const nextFrame=()=>new Promise(requestAnimationFrame);let active;
+async function settle(){for(let i=0;i<12;i++){await nextFrame();pipeline.render(scene,camera,performance.now(),{moving:false});}}
+function gaze(yaw=0,pitch=0){const view=definitions[active],heading=view.yaw+yaw,elevation=view.pitch+pitch;camera.position.fromArray(view.eye);camera.fov=view.fov;camera.updateProjectionMatrix();camera.lookAt(camera.position.clone().add(new THREE.Vector3(Math.sin(heading)*Math.cos(elevation),Math.sin(elevation),-Math.cos(heading)*Math.cos(elevation))));}
+async function show(key,yaw=0,pitch=0){active=key;worlds[key]??=definitions[key].make();for(const [k,w] of Object.entries(worlds))w.visible=k===key;for(const fn of animations[definitions[key].animation])fn(0);renderer.setClearColor(worlds[key].userData.painting.background);gaze(yaw,pitch);pipeline.reset();await settle();}
+async function pixels(){const gl=renderer.getContext(),bytes=new Uint8Array(900*600*4);gl.readPixels(0,0,900,600,gl.RGBA,gl.UNSIGNED_BYTE,bytes);return bytes;}
+async function cameraCheck(key){await show(key);for(let i=1;i<=15;i++){gaze(i*.025,-i*.006);await nextFrame();pipeline.render(scene,camera,performance.now(),{moving:false});}
+const during=await pixels();pipeline.reset();pipeline.render(scene,camera,performance.now(),{moving:false});const freshDuring=await pixels();
+await settle();const after=await pixels();pipeline.reset();await settle();const fresh=await pixels();
+return {key,dragMatchesFresh:during.every((v,i)=>v===freshDuring[i]),settledMatchesFresh:after.every((v,i)=>v===fresh[i]),settled:pipeline.settled};}
+while(!pipeline.ready)await nextFrame();window.paintingReview={keys:Object.keys(definitions),show,cameraCheck};
+</script></body></html>

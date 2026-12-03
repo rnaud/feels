@@ -62,16 +62,16 @@ export function composePainting(world,key,kit){
 
  // Quiet colored air, rather than one flat clear color. It is behind all
  // modeled scenery, so windows retain their real openings and silhouettes.
- const skyMat=new THREE.ShaderMaterial({depthWrite:false,
+ const skyMat=new THREE.ShaderMaterial({depthWrite:false,side:THREE.BackSide,
   uniforms:{top:{value:new THREE.Color(p.sky)},horizon:{value:new THREE.Color(p.light)}},
-  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  vertexShader:'varying vec2 vUv;void main(){vUv=vec2(atan(position.x,-position.z)/6.2831853+.5,(position.y-6.)/130.+.5);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
   fragmentShader:`varying vec2 vUv;uniform vec3 top,horizon;
    void main(){float t=smoothstep(.35,.63,vUv.y);vec3 c=mix(horizon*.72,top,t);
     float cloud=sin(vUv.x*39.+sin(vUv.x*17.)*2.+vUv.y*8.)*.5+.5;
     c=mix(c,horizon,.10*cloud*(1.-smoothstep(.48,.68,vUv.y)));
     gl_FragColor=vec4(c,1.);}`});
  skyMat.userData={painted:true,paintBackground:true};
- const sky=new THREE.Mesh(new THREE.PlaneGeometry(240,130),skyMat);sky.position.set(0,6,-68);sky.name='painted-atmosphere';layer.add(sky);
+ const sky=new THREE.Mesh(new THREE.SphereGeometry(95,48,24),skyMat);sky.name='painted-atmosphere';layer.add(sky);
 
  switch(key){
   case 'home':
@@ -103,7 +103,7 @@ export function composePainting(world,key,kit){
    vase(1.68,.99,-2.56,.70,'accent');
    break;
   case 'greenhouse':
-   flowers(-1.4,.95,-2.0,1.5,'secondary',14);flowers(1.85,.95,-2.3,1.15,'ochre',12);
+   vase(-2.4,.75,-2.0,1.4,'secondary');vase(2.4,.75,-2.3,1.15,'ochre');
    flat(1.1,2.9,-.1,.015,-.4,'#797b56');
    break;
   case 'jazz':
@@ -119,7 +119,7 @@ export function composePainting(world,key,kit){
   case 'ferry':
    tags(/ferry-lifebuoy/,'accent');
    for(let i=0;i<7;i++)flat(80,4,0,.205,-9-i*6,i%2?'#248fae':'#2978a5');
-   stripeCloth(-1.42,.85,.0,.50,.45).rotation.x=-.35;
+   {let bench;world.traverse(o=>{if(o.userData.paintPart==='bench')bench=o;});if(bench)stripeCloth(.23,.76,.04,.50,.45,bench).rotation.x=-.35;}
    break;
   case 'kitchen':
    plane(60,30,0,10,-3.12,'plaster');
@@ -171,7 +171,7 @@ export function composePainting(world,key,kit){
    break;
   case 'hanoi':
    for(let i=0;i<7;i++){const facade=box(.28,1.0,.025,-3+i*.95,.7+(i%2)*.4,-5.85,i%2?'secondary':'accent');facade.rotation.z=.02;}
-   vase(-1.25,.95,-.2,.70,'secondary');
+   vase(-1.25,.87,.65,.70,'secondary');
    break;
   case 'kenya':
    // Filled curved terraces replace the old hatching-only tea plantation.

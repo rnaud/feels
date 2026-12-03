@@ -456,7 +456,7 @@ export function createWorldScenes(h){
   // The towel and mug sit on the warm stone.
   cloth(g,.82,.50,-1.15,.305,-.20,paper);line(g,[[-1.54,.315,-.44],[-1.15,.32,-.44],[-.76,.315,-.44]],true);
   for(let i=0;i<3;i++)line(g,[[-1.54,.325,-.42+i*.14],[-1.15,.33,-.42+i*.14],[-.76,.325,-.42+i*.14]]);
-  box(g,2.1,.10,.46,0,.36,.58,shaded,.02);for(const x of [-.84,.84]){rod(g,[x,.34,-.13],[x,.02,-.16],.020,shaded);rod(g,[x,.34,.13],[x,.02,.16],.020,shaded);}
+  box(g,2.1,.10,.46,0,.36,.58,shaded,.02);for(const x of [-.84,.84]){rod(g,[x,.34,.45],[x,.02,.42],.030,shaded);rod(g,[x,.34,.71],[x,.02,.74],.030,shaded);}
   box(g,.54,.10,.38,-1.10,.45,.58,paper,.018);for(let i=0;i<3;i++)box(g,.50,.02,.035,-1.10,.515+i*.025,.44+i*.075,shaded,.004);
   const mug=group(g,.48,.43,.62);mug.userData.paintRole="porcelain";cyl(mug,.075,.064,.13,0,.065,0,paper);ellipse(mug,.075,.075,0,.132,0,true);rod(mug,[.070,.040,0],[.115,.070,0],.012,paper);rod(mug,[.115,.070,0],[.100,.112,0],.012,paper);
   steam(mug,key,0,.14,0,.24,.03);
@@ -487,7 +487,8 @@ export function createWorldScenes(h){
   for(let i=0;i<3;i++){const car=group(train,i*2.6,0,0);box(car,2.35,1.05,.58,0,.52,0,paper,.03);for(let j=0;j<4;j++)rect(car,-.90+j*.60,.60,.30,.40,.33,.08,true);line(car,[[-1.0,.12,0],[1.0,.12,0]],true);for(const x of [-.75,.75]){const w=cyl(car,.13,.13,.06,x,.05,0,ink);w.rotation.x=Math.PI/2;}}
   occasion(g,key,'local-train',(u)=>{train.visible=u>=0;const t=u<0?0:u;train.position.x=15-36*t;},{start:9,duration:7,period:34,sound:'train',pan:-.35});
   // The stall: counter, stove, kettle, glasses and biscuit jar.
-  const counter=group(g,0,0,.40);counter.userData.paintPart="counter";
+  const stall=group(g);stall.name='mumbai-stall';
+  const counter=group(stall,0,0,.40);counter.userData.paintPart="counter";
   box(counter,1.92,.08,.94,0,.78,0,shaded,.025);
   for(const x of [-.76,.76])for(const z of [-.31,.31])rod(counter,[x,.75,z],[x,.02,z*1.06],.028,shaded);
   box(counter,1.84,.36,.10,0,.55,-.44,shaded,.015);
@@ -498,17 +499,17 @@ export function createWorldScenes(h){
   const jar=group(counter,.55,.82,-.16);cyl(jar,.12,.13,.22,0,.11,0,shaded);cyl(jar,.125,.125,.025,0,.23,0,ink);for(let i=0;i<5;i++)ball(jar,.035,.020,.030,-.06+i*.03,.20,Math.sin(i)*.03,shaded);
   const cup=group(counter,.30,.82,.24);cyl(cup,.044,.036,.080,0,.040,0,paper);cyl(cup,.036,.033,.045,0,.045,0,dark);ellipse(cup,.044,.044,0,.082,0,true);steam(cup,key,0,.09,0,.20,.025);
   // The tarpaulin, poles and hanging packets.
-  const tarp=box(g,5.8,.07,2.6,0,2.14,.85,plain,.02);tarp.rotation.x=-.05;tarp.name="mumbai-tarp";
-  for(let i=0;i<7;i++)line(g,[[-2.8+i*.93,2.08,-.4],[-2.8+i*.93,2.20,2.0]],i%3===0);
-  line(g,[[-2.9,2.16,-.42],[0,2.10,-.42],[2.9,2.16,-.42]],true);
-  for(const x of [-2.9,2.9]){rod(g,[x,0,.9],[x,2.1,.9],.045,shaded);rod(g,[x,2.1,.9],[x,2.15,1.9],.025,shaded);}
-  const packets=group(g,0,1.18,.36);packets.userData.paintPart="packets";
+  const tarp=box(stall,5.8,.07,2.6,0,2.14,.85,plain,.02);tarp.rotation.x=-.05;tarp.name="mumbai-tarp";
+  for(let i=0;i<7;i++)line(stall,[[-2.8+i*.93,2.08,-.4],[-2.8+i*.93,2.20,2.0]],i%3===0);
+  line(stall,[[-2.9,2.16,-.42],[0,2.10,-.42],[2.9,2.16,-.42]],true);
+  for(const x of [-2.9,2.9]){rod(stall,[x,0,.9],[x,2.1,.9],.045,shaded);rod(stall,[x,2.1,.9],[x,2.15,1.9],.025,shaded);}
+  const packets=group(stall,0,1.18,.36);packets.userData.paintPart="packets";
   const packetPivots=[];for(let i=0;i<7;i++){const x=-1.62+i*.54,p=group(packets,x,0,0);p.name="mumbai-packet-"+i;box(p,.17,.24,.010,0,-.14,0,i%2?shaded:paper,.003);line(p,[[-.06,-.04,.007],[.06,-.04,.007]],true);line(p,[[0,-.26,.007],[0,-.19,.007]],true);packetPivots.push({p,phase:x});}
-  line(g,[[-1.85,1.20,.36],[1.85,1.20,.36]],true);
-  box(g,5.8,.16,.22,0,2.04,-.34,shaded,.015);for(let i=0;i<5;i++)line(g,[[-2.5+i*1.2,2.11,-.44],[-2.5+i*1.2,1.99,-.26]]);
-  const chaiSign=group(g,-1.55,1.92,-.39);const cc=document.createElement('canvas');cc.width=384;cc.height=128;const cx=cc.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,384,128);cx.fillStyle='#171717';cx.font='54px Georgia';cx.textAlign='center';cx.fillText('CHAI',192,86);const ct=new THREE.CanvasTexture(cc);ct.colorSpace=THREE.SRGBColorSpace;chaiSign.add(new THREE.Mesh(new THREE.PlaneGeometry(.72,.24),new THREE.MeshBasicMaterial({map:ct})));
+  line(stall,[[-2.9,2.04,-.34],[-1.85,1.20,.36],[1.85,1.20,.36],[2.9,2.04,-.34]],true);
+  box(stall,5.8,.16,.22,0,2.04,-.34,shaded,.015);for(let i=0;i<5;i++)line(stall,[[-2.5+i*1.2,2.11,-.44],[-2.5+i*1.2,1.99,-.26]]);
+  const chaiSign=group(stall,-1.55,1.92,-.39);const cc=document.createElement('canvas');cc.width=384;cc.height=128;const cx=cc.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,384,128);cx.fillStyle='#171717';cx.font='54px Georgia';cx.textAlign='center';cx.fillText('CHAI',192,86);const ct=new THREE.CanvasTexture(cc);ct.colorSpace=THREE.SRGBColorSpace;chaiSign.add(new THREE.Mesh(new THREE.PlaneGeometry(.72,.24),new THREE.MeshBasicMaterial({map:ct})));
   animations[key].push(t=>packetPivots.forEach(({p,phase})=>{p.rotation.z=Math.sin(t*.9+phase)*.09;}));
-  const bulb=group(g,.9,2.02,1.1);rod(bulb,[0,.30,0],[0,.02,0],.004,ink);ball(bulb,.055,.075,.055,0,-.02,0,plain);animations[key].push(t=>bulb.rotation.z=Math.sin(t*.65)*.035);
+  const bulb=group(stall,.9,2.02,1.1);rod(bulb,[0,.30,0],[0,.02,0],.004,ink);ball(bulb,.055,.075,.055,0,-.02,0,plain);animations[key].push(t=>bulb.rotation.z=Math.sin(t*.65)*.035);
   // Rain, and a few birds keeping out of it.
   rain(g,key,0,1.35,-2.25,7.0,2.7,60);
   for(let i=0;i<2;i++){const b=line(g,[[-.08,0,0],[0,.032,0],[.08,0,0]]);const phase=i*2.3;animations[key].push(t=>{b.position.set(-2+i*4+Math.sin(t*.2+phase),1.85+i*.1,-4.2);});}
@@ -538,7 +539,7 @@ export function createWorldScenes(h){
   const table=bistroTable(g,-1.72,-.10,.72);const glass=group(table,.28,.88,.20);glass.userData.paintRole="porcelain";cyl(glass,.055,.045,.095,0,.048,0,paper);cyl(glass,.044,.040,.008,0,.098,0,ink);cyl(glass,.045,.045,.045,0,.062,0,shaded);
   for(const [x,z,a]of [[-3.25,-2.4,.25],[-2.0,-2.55,-.2],[2.1,-2.45,.2],[3.35,-2.4,-.25]])bentChair(g,x,z,a);
   bentChair(g,-.98,-.38,.12);
-  const band=group(g,-1.72,.92,-.18);band.userData.paintRole="accent";band.userData.paintPart="band";band.name='buenosaires-bandoneon';band.scale.setScalar(1.35);
+  const band=group(g,-1.72,.85,-.18);band.userData.paintRole="accent";band.userData.paintPart="band";band.name='buenosaires-bandoneon';band.scale.setScalar(1.35);
   box(band,.20,.24,.17,-.12,.12,0,paper,.02);box(band,.20,.24,.17,.12,.12,0,paper,.02);
   const bellows=group(band);for(let i=0;i<7;i++)box(bellows,.035,.16,.15,-.075+i*.025,.12,0,i%2?shaded:paper,.002);
   for(const y of [.05,.20])line(band,[[-.26,y,.09],[-.44,y+.12,.09]],true);for(let i=0;i<3;i++){line(band,[[-.15,.05+i*.07,.18],[-.09,.05+i*.07,.18]],true);line(band,[[.09,.05+i*.07,.18],[.15,.05+i*.07,.18]],true);}
@@ -573,7 +574,7 @@ export function createWorldScenes(h){
   const door=group(g,1.86,0,-3.75);box(door,1.06,2.55,.10,0,1.28,0,shaded,.02);rect(door,0,1.28,.06,.86,2.25,.02,true);rect(door,0,1.70,.07,.68,1.18,.015);for(const x of [-.24,.24])ball(door,.026,.026,.014,x,1.26,.08,ink);
   const bell=group(g,1.86,2.66,-3.63);rod(bell,[0,0,0],[0,-.16,0],.004,ink);ball(bell,.09,.07,.09,0,-.22,0,shaded);line(bell,[[0,-.30,0],[0,-.42,0]],true);animations[key].push(t=>{if(bell.userData.kick)bell.rotation.z=Math.sin(t*10)*bell.userData.kick;});
   // Pigeonholes full of paper, envelopes and small labels.
-  const cab=group(g,-.05,0,-3.72);box(cab,2.72,2.15,.24,0,1.58,0,shaded,.025);
+  const cab=group(g,-.05,0,-3.72);cab.name='lisbon-pigeonholes';box(cab,2.72,2.15,.24,0,1.58,0,shaded,.025);
   for(let row=0;row<4;row++)for(let col=0;col<6;col++){
    const x=-1.13+col*.452,y=.75+row*.45;box(cab,.39,.38,.26,x,y,.14,paper,.008);rect(cab,x,y,.29,.36,.34,.012,true);
    const dark=(row===2&&col===1)||(row===1&&col===4)||(row===3&&col===2);

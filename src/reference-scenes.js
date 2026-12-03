@@ -344,13 +344,13 @@ export function createReferenceScenes({root,animations}) {
     // A handful of masonry joints keep the facade specific but leave it airy.
     for(let row=0;row<13;row++){const yy=2.8+row*.30;for(const xx of [-2.6,2.58])line(f,[[xx-.18,yy,.415],[xx+.18,yy+.003,.415]]);}
     wallHatch(f,-2.67,3.8,.52,.1,2.1,70);wallHatch(f,2.5,1.1,.60,.3,1.2,55);return f;}
-  function paris(){const key='parisStudy',g=group(root);cyclist(g,key);cafeFacade(g,2.5,-7.3);const tr=tree(g,-3.8,0,-7.6,1.83,true);animations[key].push(t=>tr.rotation.z=Math.sin(t*.55)*.016);
+  function paris(){const key='parisStudy',g=group(root),street=group(g);street.name='paris-street';street.userData.compositionMass=true;cyclist(street,key);g.userData.events=street.userData.events;cafeFacade(street,2.5,-7.3);const tr=tree(street,-3.8,0,-7.6,1.83,true);animations[key].push(t=>tr.rotation.z=Math.sin(t*.55)*.016);
     // Terrace furniture and seated customers give the street its human scale.
-    for(let i=0;i<4;i++){const xx=.3+i*1.18,zz=-4.95+(i%2)*.20;const t=bistroTable(g,xx,zz,.32,.64);const c=bentChair(g,xx-.38,zz+.06,.7);c.scale.setScalar(.67);const d=bentChair(g,xx+.37,zz-.07,-.7);d.scale.setScalar(.67);if(i!==1)person(g,xx+.35,0,zz-.04,.70,i%2===0,true);cyl(t,.045,.045,.09,.05,.70,0,paper);}
-    const waiter=person(g,.1,0,-4.30,.90,false);box(waiter,.17,.24,.015,-.01,.72,.075,plain,.01);animations[key].push(t=>{waiter.userData.head.rotation.y=Math.sin(t*.5)*.45;waiter.userData.upper.rotation.y=Math.sin(t*.35)*.10;});
-    person(g,-2.9,0,-6.2,.92,true);person(g,-4.9,0,-6.8,.85,false);person(g,-1.4,0,-8.0,.72,false);
-    for(const x of [-4.8,-3.1]){rod(g,[x,0,-7.35],[x,3.0,-7.35],.026,shaded);cyl(g,.10,.15,.14,x,.08,-7.35,shaded);ball(g,.10,.14,.10,x,3.1,-7.35);}
-    line(g,[[-7,.06,-4.0],[-2,.08,-4.1],[3,.06,-4.08],[7,.07,-4.05]],true);line(g,[[-7,.0,-3.8],[-2,.01,-3.9],[3,.0,-3.88],[7,.0,-3.85]]);for(let i=0;i<35;i++){const xx=-7+i*.4;segment(g,[xx,.025,-3.86],[xx+.06,.055,-4.03]);}shadow(g,-3.85,.013,-7.35,1.0,.5,95);
+    for(let i=0;i<4;i++){const xx=.3+i*1.18,zz=-4.95+(i%2)*.20;const t=bistroTable(street,xx,zz,.32,.64);const c=bentChair(street,xx-.38,zz+.06,.7);c.scale.setScalar(.67);const d=bentChair(street,xx+.37,zz-.07,-.7);d.scale.setScalar(.67);if(i!==1)person(street,xx+.35,0,zz-.04,.70,i%2===0,true);cyl(t,.045,.045,.09,.05,.70,0,paper);}
+    const waiter=person(street,.1,0,-4.30,.90,false);box(waiter,.17,.24,.015,-.01,.72,.075,plain,.01);animations[key].push(t=>{waiter.userData.head.rotation.y=Math.sin(t*.5)*.45;waiter.userData.upper.rotation.y=Math.sin(t*.35)*.10;});
+    person(street,-2.9,0,-6.2,.92,true);person(street,-4.9,0,-6.8,.85,false);person(street,-1.4,0,-8.0,.72,false);
+    for(const x of [-4.8,-3.1]){rod(street,[x,0,-7.35],[x,3.0,-7.35],.026,shaded);cyl(street,.10,.15,.14,x,.08,-7.35,shaded);ball(street,.10,.14,.10,x,3.1,-7.35);}
+    line(street,[[-7,.06,-4.0],[-2,.08,-4.1],[3,.06,-4.08],[7,.07,-4.05]],true);line(street,[[-7,.0,-3.8],[-2,.01,-3.9],[3,.0,-3.88],[7,.0,-3.85]]);for(let i=0;i<35;i++){const xx=-7+i*.4;segment(street,[xx,.025,-3.86],[xx+.06,.055,-4.03]);}shadow(street,-3.85,.013,-7.35,1.0,.5,95);
     const t=bistroTable(g,0,1.15,1.60);coffee(t,.22,.85,.12,key,1.16);pastry(t,-.54,.91,.13,1.0);pastry(t,-.24,.91,-.06,.86).rotation.y=.6;
     const l=bentChair(g,-1.44,.16,.24);l.scale.setScalar(1.12);const r=bentChair(g,1.85,-.35,-.25);r.scale.setScalar(1.12);return g;}
   function train(){const key='trainStudy',g=group(root);passingTrain(g,key);window(g,0,2.10,-1.9,4.15,2.65,{rounded:.36});
@@ -384,8 +384,19 @@ export function createReferenceScenes({root,animations}) {
     const clouds=group(g);clouds.name='train-clouds';
     for(const offset of [-24,0,24]){const tile=group(clouds,offset);for(const [x,y,size]of [[-4,2.5,.42],[3.8,2.2,.55],[10,2.6,.30]])line(tile,[[x-size,y,-18],[x-size*.4,y+.09,-18],[x,y+.16,-18],[x+size*.4,y+.04,-18],[x+size,y,-18],[x-size,y,-18]]);}
     animations[key].push(t=>clouds.position.x=-((t*.035)%24));
-    const t=group(g,.05,0,.30);t.userData.paintPart="table";box(t,1.65,.065,1.10,0,.86,0,shaded,.055);cup(t,-.40,.90,-.09,key,.85,true);book(t,.30,.96,.12,.59,.41,-.18);shadow(t,-.42,.898,-.07,.18,.13,40);shadow(t,.30,.90,.12,.33,.2,50);
-    for(const side of [-1,1]){const s=group(g,side*2.20,0,-.1);s.rotation.y=side*.13;box(s,.98,1.60,.23,0,.90,0,paper,.20);box(s,.98,.18,1.15,0,.25,.44,shaded,.12);line(s,[[-.43,.47,.13],[0,.52,.14],[.43,.47,.13]],true);wallHatch(s,-side*.40,.85,.13,.07,1.3,95);}return g;}
+    const t=group(g,0,0,-.75);t.userData.paintPart="table";t.name='train-table';
+    box(t,1.18,.065,1.35,0,.86,0,shaded,.055);
+    const support=cyl(t,.055,.075,.82,0,.43,0,shaded);support.name='train-table-support';box(t,.72,.065,.62,0,.035,0,shaded,.02);
+    cup(t,-.29,.90,-.20,key,.85,true);book(t,.20,.96,.16,.48,.35,-.18);
+    for(const side of [-1,1]){
+      const seat=group(g,side*1.65,0,-.65);seat.name=side<0?'train-seat-left':'train-seat-right';seat.userData.paintRole='accent';seat.rotation.y=side<0?Math.PI/2:-Math.PI/2;
+      box(seat,1.5,1.28,.20,0,1.05,0,paper,.16);box(seat,1.5,.18,1.10,0,.50,.46,shaded,.09);
+      box(seat,1.34,.40,.86,0,.22,.45,shaded,.04);
+      for(const x of [-.77,.77]){box(seat,.07,.07,.98,x,.73,.43,shaded,.025);rod(seat,[x,.50,.80],[x,.72,.80],.022,shaded);}
+    }
+    box(g,5.0,.08,5.5,0,-.04,.8,shaded);box(g,5.0,.12,5.5,0,3.55,.8,paper);
+    for(const side of [-1,1])box(g,.12,3.55,5.5,side*2.5,1.775,.8,paper);
+    return g;}
   function archGeometry(w,h,depth){const s=new THREE.Shape();s.moveTo(-w/2,0);s.lineTo(-w/2,h-w/2);s.absarc(0,h-w/2,w/2,Math.PI,0,true);s.lineTo(w/2,0);s.closePath();return new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:false,curveSegments:32});}
   function cabin(){const key='cabinStudy',g=group(root);window(g,-2.20,2.15,-3.2,1.85,2.48);fir(g,-2.8,.20,-4.6,1.45);fir(g,-1.65,.2,-4.6,1.0);rain(g,key,-2.20,2.15,-3.30,1.55,2.18,20,true);
     const f=group(g,.20,0,-2.7);f.userData.paintPart="hearth";mesh(f,archGeometry(1.58,2.40,.36),0,.12,-.30,shaded);mesh(f,archGeometry(.96,1.36,.06),0,.17,.09,ink);box(f,1.82,.10,.68,0,.10,.1,shaded);box(f,1.69,.07,.53,0,.19,.10);
@@ -463,6 +474,7 @@ export function createReferenceScenes({root,animations}) {
     for(const yy of [.15,1.35,2.7])rod(g,[-2.7,yy,-3.5],[2.7,yy,-3.5],.018);
     for(const zz of [-3.5,-1.8,.1])for(const side of [-1,1]){rod(g,[side*2.7,0,zz],[side*2.7,2.7,zz],.018,shaded);rod(g,[side*2.7,2.7,zz],[0,3.75,zz],.016);}
     for(const side of [-1,1]){rod(g,[side*2.7,2.7,.1],[side*2.7,2.7,-3.5],.018);box(g,.50,.06,3.3,side*2.4,.71,-1.5,shaded);for(const zz of [-2.8,-1.3,-.2])potPlant(g,side*2.4,.75,zz,.75+ rnd()*.25,zz< -2,key);}
+    for(const side of [-1,1])for(const z of [-2.85,-.15])for(const dx of [-.18,.18])rod(g,[side*2.4+dx,.70,z],[side*2.4+dx,.02,z],.035,shaded);
     rain(g,key,0,1.7,-3.7,5.0,2.6,65);potPlant(g,-1.55,0,-2.9,1.45,true,key);potPlant(g,1.7,0,-2.7,1.35,false,key);
     const t=bistroTable(g,-.15,.6,.92);coffee(t,-.22,.85,.20,key,.93);book(t,.30,.9,-.13,.42,.31,.12);
     const can=group(g,.90,.1,-1.80);cyl(can,.19,.19,.36,0,.18,0,shaded);rod(can,[.14,.1,0],[.5,.48,0],.045);const sp=cyl(can,.085,.045,.06,.52,.49,0);sp.rotation.z=-.7;line(can,[[-.18,.30,0],[-.37,.43,0],[-.40,.13,0],[-.18,.08,0]],true);
@@ -492,8 +504,9 @@ export function createReferenceScenes({root,animations}) {
   }
   function skyline(p,z,width=18){for(let i=0;i<11;i++){const x=-width/2+i*width/10,h=.75+rnd()*1.15,w=width/11*.83;box(p,w,h,.8,x,h/2,z+(i%3)*.5,plain,.005);line(p,[[x-w*.54,h,z+.42],[x,h+.26,z+.42],[x+w*.54,h,z+.42]],true);for(let j=0;j<3;j++){const wx=x-w*.3+j*w*.3;rect(p,wx,h*.55,z+.43,.12,.22,.005);}box(p,.16,.45,.20,x+.2,h+.2,z,shaded);}}
   function rooftop(){const key='rooftopStudy',g=group(root);skyline(g,-10,18);box(g,7.5,.75,.28,0,.38,-3.2,shaded);box(g,7.7,.07,.45,0,.80,-3.2);
-    for(const xx of [-2.65,2.65])rod(g,[xx,0,-1.9],[xx,3.1,-1.9],.018,shaded);line(g,[[-2.65,2.94,-1.9],[0,2.78,-1.9],[2.65,2.94,-1.9]],true);
-    for(let i=0;i<3;i++){const clothX=-1.65+i*1.08,clothY=2.78+.16*(clothX/2.65)**2;const cloth=group(g,clothX,clothY,-1.9);cloth.name="rooftop-laundry";const s=new THREE.Shape();if(i===1){s.moveTo(-.28,0);s.lineTo(.28,0);s.lineTo(.29,-.88);s.lineTo(-.27,-.88);}else{s.moveTo(-.16,0);s.lineTo(-.42,-.12);s.lineTo(-.34,-.35);s.lineTo(-.20,-.27);s.lineTo(-.22,-.80);s.lineTo(.23,-.80);s.lineTo(.21,-.27);s.lineTo(.35,-.35);s.lineTo(.43,-.12);s.lineTo(.16,0);s.quadraticCurveTo(0,-.15,-.16,0);}s.closePath();mesh(cloth,new THREE.ExtrudeGeometry(s,{depth:.013,bevelEnabled:false}));line(cloth,s.getPoints(18).map(v=>[v.x,v.y,.025]),true);for(const xx of [-.16,.16]){const peg=box(g,.04,.11,.04,clothX+xx,2.78+.16*((clothX+xx)/2.65)**2,-1.88,shaded,.004);peg.name="rooftop-peg";}for(const xx of [-.10,.05,.15])line(cloth,[[xx,-.18,.025],[xx-.02,-.45,.035],[xx+.02,-.73,.025]]);flutterInk(cloth,key,{top:0,length:.8,amplitude:.16,speed:.75+i*.08});}
+    const drying=group(g);drying.name='rooftop-drying';
+    for(const xx of [-2.65,2.65])rod(drying,[xx,0,-1.9],[xx,3.1,-1.9],.018,shaded);line(drying,[[-2.65,2.94,-1.9],[0,2.78,-1.9],[2.65,2.94,-1.9]],true);
+    for(let i=0;i<3;i++){const clothX=-1.65+i*1.08,clothY=2.78+.16*(clothX/2.65)**2;const cloth=group(drying,clothX,clothY,-1.9);cloth.name="rooftop-laundry";const s=new THREE.Shape();if(i===1){s.moveTo(-.28,0);s.lineTo(.28,0);s.lineTo(.29,-.88);s.lineTo(-.27,-.88);}else{s.moveTo(-.16,0);s.lineTo(-.42,-.12);s.lineTo(-.34,-.35);s.lineTo(-.20,-.27);s.lineTo(-.22,-.80);s.lineTo(.23,-.80);s.lineTo(.21,-.27);s.lineTo(.35,-.35);s.lineTo(.43,-.12);s.lineTo(.16,0);s.quadraticCurveTo(0,-.15,-.16,0);}s.closePath();mesh(cloth,new THREE.ExtrudeGeometry(s,{depth:.013,bevelEnabled:false}));line(cloth,s.getPoints(18).map(v=>[v.x,v.y,.025]),true);for(const xx of [-.16,.16]){const peg=box(drying,.04,.11,.04,clothX+xx,2.78+.16*((clothX+xx)/2.65)**2,-1.88,shaded,.004);peg.name="rooftop-peg";}for(const xx of [-.10,.05,.15])line(cloth,[[xx,-.18,.025],[xx-.02,-.45,.035],[xx+.02,-.73,.025]]);flutterInk(cloth,key,{top:0,length:.8,amplitude:.16,speed:.75+i*.08});}
     const t=bistroTable(g,.05,.8,.88);const radio=group(t,-.12,.87,-.04);box(radio,.62,.35,.20,0,.175,0,shaded,.035);for(let i=0;i<12;i++)line(radio,[[-.26+i*.027,.08,.107],[-.26+i*.027,.27,.107]]);for(const yy of [.10,.25]){const dial=cyl(radio,.045,.045,.02,.22,yy,.12);dial.rotation.x=Math.PI/2;}rod(radio,[.17,.33,0],[.40,.86,0],.005,ink);book(t,.30,.9,.27,.35,.25,-.18);
     const chair=foldingChair(g,1.42,.05,-.30);chair.userData.cloth.name="seaside-striped-cloth";flutterInk(chair.userData.cloth,key,{top:1.22,length:.69,amplitude:.10});potPlant(g,-2.05,0,-.75,.9,false,key);for(let i=0;i<7;i++)line(g,[[-3,.01,-2.8+i*.55],[3,.01,-2.8+i*.55]]);
     const bird=group(g,-1.2,.92,-3.2);ball(bird,.10,.08,.13,0,0,0,shaded);ball(bird,.06,.06,.06,.08,.10,0);line(bird,[[.13,.1,0],[.18,.08,0]]);animations[key].push(t=>bird.rotation.y=Math.sin(t*.23)*.25);occasion(g,key,'rooftop-bird-hop',(u,e)=>{bird.position.x=-1.2+e*.26;bird.position.y=.92+Math.abs(Math.sin(Math.max(0,u)*Math.PI*3))*e*.13;},{start:11,duration:3,period:34,sound:'bird',pan:-.4});return g;}
@@ -510,8 +523,9 @@ export function createReferenceScenes({root,animations}) {
     for(let i=0;i<11;i++)line(g,[[-4,.003,-2+i*.42],[4,.003,-2+i*.42]]);for(let i=0;i<3;i++)gullFlight(g,key,-2+i*2.3,2.3+i*.20,-9,.8);return g;}
   function kitchen(){const key='kitchenStudy',g=group(root);
     // Midnight is a small patch of black beyond an otherwise white room.
-    box(g,1.72,1.55,.05,.25,2.23,-3.0,ink);rect(g,.25,2.23,-2.95,1.82,1.66,.02,true);rod(g,[.25,1.43,-2.90],[.25,3.04,-2.90],.022);rod(g,[-.63,2.23,-2.9],[1.13,2.23,-2.9],.022);
-    const moon=mesh(g,new THREE.CircleGeometry(.15,40),.69,2.68,-2.91,plain,false);mesh(g,new THREE.CircleGeometry(.14,40),.75,2.72,-2.89,ink,false);for(const [x,y]of [[-.39,2.77],[.12,2.53],[.84,1.98],[-.3,1.81]]){line(g,[[x-.025,y,-2.89],[x+.025,y,-2.89]],false,true);line(g,[[x,y-.025,-2.89],[x,y+.025,-2.89]],false,true);}
+    const nightWindow=group(g);nightWindow.name='kitchen-window';
+    box(nightWindow,1.72,1.55,.05,.25,2.23,-3.0,ink);rect(nightWindow,.25,2.23,-2.95,1.82,1.66,.02,true);rod(nightWindow,[.25,1.43,-2.90],[.25,3.04,-2.90],.022);rod(nightWindow,[-.63,2.23,-2.9],[1.13,2.23,-2.9],.022);
+    const moon=mesh(nightWindow,new THREE.CircleGeometry(.15,40),.69,2.68,-2.91,plain,false);mesh(nightWindow,new THREE.CircleGeometry(.14,40),.75,2.72,-2.89,ink,false);for(const [x,y]of [[-.39,2.77],[.12,2.53],[.84,1.98],[-.3,1.81]]){line(nightWindow,[[x-.025,y,-2.89],[x+.025,y,-2.89]],false,true);line(nightWindow,[[x,y-.025,-2.89],[x,y+.025,-2.89]],false,true);}
     box(g,4.2,.08,.85,.15,.91,-2.58,shaded);box(g,4.10,.84,.73,.15,.44,-2.61);for(const xx of [-1.4,-.4,.6,1.6]){rect(g,xx,.46,-2.235,.86,.70,.015);rod(g,[xx-.1,.70,-2.20],[xx+.1,.70,-2.20],.012,ink);}
     box(g,.91,.015,.54,.15,.963,-2.57,ink,.07);box(g,.82,.018,.46,.15,.972,-2.57,paper,.06);const tap=new THREE.CatmullRomCurve3([[.42,.96,-2.82],[.42,1.28,-2.82],[.22,1.36,-2.82],[.16,1.25,-2.69]].map(V));mesh(g,new THREE.TubeGeometry(tap,30,.022,9,false));
     droplets(g,key,.16,1.22,-2.69,'kitchen-drip');

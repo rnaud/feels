@@ -16,7 +16,7 @@ test('all 37 places have a complete palette and render opaque surfaces as paint'
     assert.equal(world.userData.painting.background,paintingPalettes[key].sky);
     world.traverseVisible(object=>{
       const material=object.material;
-      if(!object.isMesh || material.map || material.transparent)return;
+      if(!object.isMesh || material.map || material.transparent || material.userData.paintBackground)return;
       assert.notEqual(material.side,THREE.BackSide,`${key}: visible ink outline`);
       assert(material.userData.painted,`${key}: unpainted surface`);count++;
     });
@@ -143,4 +143,23 @@ test('composition group labels do not override the materials of their children',
   applyPainting(world,'paris',{paper});colors.push(wall.material.color.getHex());
  }
  assert.equal(colors[0],colors[1],'street is an arrangement label, not a tree/foliage material');
+});
+
+
+test('production camera changes discard paint from the previous view, including projection changes',()=>{
+ const layers=[];
+ const renderer={autoClear:true,current:null,getRenderTarget(){return this.current;},setRenderTarget(rt){this.current=rt;},
+  render(s){const u=s.children[0]?.material?.uniforms;if(u?.strokes)layers.push(u.hasHistory.value);}};
+ const p=createPaintingPipeline(renderer,{stableBrushes:true,fastSettle:true,painterly:true,resetOnViewChange:true});
+ const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera();p.setSize(800,600);
+ for(let i=0;i<12;i++)p.render(scene,camera,i*16,{moving:false});
+ assert(p.settled);assert.deepEqual(layers.slice(0,4),[false,true,true,true]);
+ for(let i=0;i<8;i++){
+  camera.rotation.y+=.04;p.render(scene,camera,200+i*16,{moving:false});
+  assert.deepEqual(layers.slice(-4),[false,true,true,true],'each changed view starts on its own colored source');
+ }
+ for(let i=0;i<11;i++)p.render(scene,camera,400+i*16,{moving:false});assert(p.settled);
+ const count=layers.length;p.render(scene,camera,600,{moving:false});assert.equal(layers.length,count,'settled views remain idle');
+ camera.fov=42;camera.updateProjectionMatrix();p.render(scene,camera,601,{moving:false});
+ assert.deepEqual(layers.slice(-4),[false,true,true,true]);p.dispose();
 });
